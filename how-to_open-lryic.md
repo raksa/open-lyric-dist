@@ -143,12 +143,17 @@ preview.getKeys();
 ```js
 preview.keyNote = 'A'; // transpose; '' restores the Config key
 preview.isSimplified = true; // drop chord extensions
-preview.isBarsHidden = true; // hide the leading | bar markers
+preview.isBarsHidden = true; // hide the | bar markers in lyric lines (a progression keeps its bars)
 preview.isKeyNotesHidden = true; // hide inline [chord] annotations
 preview.isShowingCommentText = false; // hide the // authoring notes
 preview.isShowingNotes = false; // hide the song notes under the song
 preview.isControlHidden = true; // hide the floating gear / ⋮ controls
 ```
+
+**Bars.** While shown, every `|` of a lyric line sits in the chord row above
+the syllable it leads, whether a chord follows it (`|[G]`) or not
+(`ទោស​|សោះ`); a line of bars and no chords gets a chord row for them.
+`getValue({ type: 'text' })` keeps a bar with no chord in the lyric line.
 
 **Comments.** The `//` authoring notes inside the song's fences (the
 `ol:Config` ones aside — they are strumming-pattern labels) are shown by
@@ -228,6 +233,11 @@ const slides = await preview.getElementMap({
 
 for (const [partName, dataUri] of Object.entries(slides)) { … }
 ```
+
+The Config `Keywords` are left out of both getters by default. They are search
+tags, not part of the song. Pass `isShowingKeywords: true` to keep them in the
+text, HTML and image (on `getElementMap` they land in the `Info` entry). The
+preview panel still lists them either way.
 
 Both getters also take `isShowingNotes` (`true` / `false`) to override
 whether the song notes the Structure leaves out are included. Omit it to
@@ -521,12 +531,12 @@ Open Worship and the HTML export play them. The HTML export and the dialog's
 stage play the same effects.
 
 Each lyric picture carries the slide's words as its alternative text
-(`descr`, PowerPoint's *Alt Text*), so a screen reader reads the slide and
+(`descr`, PowerPoint's _Alt Text_), so a screen reader reads the slide and
 the Accessibility Checker finds nothing missing: the section's name, then
 the lines that slide shows, as the picture draws them — the words without
 the chords over them, a `// comment` and a progression's bars as shown,
 `{p:}` / `{c:}` cues left out, one line per line. The card picture, and a
-picture with no words, are marked decorative instead (*Mark as decorative*,
+picture with no words, are marked decorative instead (_Mark as decorative_,
 PowerPoint 2019 and later).
 
 The last style downloaded is remembered in
@@ -694,12 +704,12 @@ options the same way, and builds the very file Download would — the same
 style, slide choices, notes, size and format. The file then goes to `run`
 instead of being downloaded:
 
-| Field      | Value                                                                                                                         |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `kind`     | `'powerpoint'`, `'image'`, `'html'` or `'docx'`: the file it is.                                                              |
-| `blob`     | The file's bytes.                                                                                                             |
+| Field      | Value                                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `kind`     | `'powerpoint'`, `'image'`, `'html'` or `'docx'`: the file it is.                                                                |
+| `blob`     | The file's bytes.                                                                                                               |
 | `fileName` | The name Download would have saved it under (`Song-open-lyric.pptx`, `….jpg`, `….png`, `….html`, `Song-markdown-preview.docx`). |
-| `mimeType` | The `.pptx` media type, `image/jpeg`, `image/png`, `text/html;charset=utf-8` or the `.docx` media type.                       |
+| `mimeType` | The `.pptx` media type, `image/jpeg`, `image/png`, `text/html;charset=utf-8` or the `.docx` media type.                         |
 
 The panel's progress line shows the button's label while `run` works, then
 the string `run` returns (or resolves with), or **Done** when it returns none.
@@ -752,11 +762,11 @@ preview.onPrint = async ({ html, fileName, title }) => {
 };
 ```
 
-| Field      | Value                                                                                         |
-| ---------- | --------------------------------------------------------------------------------------------- |
-| `html`     | The whole print page. It prints itself once it has loaded.                                     |
-| `fileName` | A name for it, from the song: `Amazing-Grace-print.html`.                                      |
-| `title`    | The song's title, or `''`.                                                                     |
+| Field      | Value                                                      |
+| ---------- | ---------------------------------------------------------- |
+| `html`     | The whole print page. It prints itself once it has loaded. |
+| `fileName` | A name for it, from the song: `Amazing-Grace-print.html`.  |
+| `title`    | The song's title, or `''`.                                 |
 
 The page needs nothing from the preview's own page:
 

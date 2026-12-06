@@ -84,6 +84,7 @@ declare function detectLanguageCode(word: any): string | null;
 declare function normalizeWord(word: any, languageCode: any): any;
 declare function normalizeSpellcheckLookupWord(word: any, languageCode: any): any;
 declare function getSpellcheckTokenPatterns(): {
+    compoundJoiner?: any;
     languageCode: string;
     pattern: RegExp;
 }[];

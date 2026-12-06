@@ -4,6 +4,8 @@ Embeddable, framework-free Open Lyric components: the song **editor**, the
 **markdown preview**, the **lyric preview**, and the **dashboard** shell that
 composes all three.
 
+![The Open Lyric dashboard: the song editor, the markdown preview and the lyric preview side by side, with a chord diagram open](screenshots/dashboard.png)
+
 This package is primarily used in
 [Open Worship app](https://github.com/OpenWorshipApp/open-worship-app-dt).
 

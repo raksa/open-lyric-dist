@@ -70,8 +70,13 @@ Morning breaks with mercy on the water
 
 **`lyric`** — free lyric text. Only two things are checked: every `[` must open a
 valid chord annotation and close on the same line, and a bare `]` is an error.
-Leading and interior `|` bar markers are allowed for bar-aligned lyrics. An
-indented line under a lyric line reads as its **translation line**.
+Leading and interior `|` bar markers are allowed for bar-aligned lyrics. A
+rendered preview shows each one in the chord row, above the syllable it leads —
+with its chord when one follows (`|[G]`, `||[G]`, `| [G]`), alone when none
+does (`ទោស​|សោះ`), so a line of bars and no chords still gets a chord row. The
+plain-text render lifts only a bar written directly against a chord and keeps
+the others in the lyric line. An indented line under a lyric line reads as its
+**translation line**.
 
 **`progression`** (`Instrumental`, `Interlude`) — the whole body is joined into
 one chord progression. It may open with a single `{c: …}` cue directive;

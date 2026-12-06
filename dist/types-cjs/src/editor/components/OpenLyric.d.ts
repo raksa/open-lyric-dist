@@ -122,6 +122,21 @@ export interface OpenLyricElementMapOptions extends OpenLyricImageOptions {
      */
     isWithKeyNote?: boolean;
     /**
+     * Keep the Config `Keywords` — the song's search tags — in the `Info` entry,
+     * which is the only entry they can reach: they are a row of the song's
+     * details under the header, and a section carries none of them. **Off by
+     * default**: they tell a library how to find the song, not a reader how to
+     * sing it, so the card leaves them out unless this asks for them. Pass `true`
+     * to keep them.
+     *
+     * It drops the row from every form the entry comes out in — `'text'`,
+     * `'html'` and `'png-image'` — so the three stay in agreement, and it is the
+     * section counterpart of {@link OpenLyricValueOptions.isShowingKeywords}.
+     * The preview panel itself is untouched: it keeps listing them among the
+     * song's details.
+     */
+    isShowingKeywords?: boolean;
+    /**
      * Override the `// …` authoring notes inside the sections. `true` puts them
      * in, `false` leaves them out. Omit to follow what the preview is showing
      * (see {@link OpenLyricOptions.isShowingCommentText}) — so a map taken off a
@@ -352,6 +367,18 @@ export interface OpenLyricValueOptions extends OpenLyricImageOptions {
      * Download as Image reproduce).
      */
     isWithKeyNote?: boolean;
+    /**
+     * Keep the Config `Keywords` — the song's search tags, a row of the details
+     * under the header in the rendered forms and a `- Keywords:` line in the
+     * text. **Off by default**: they tell a library how to find the song, not a
+     * reader how to sing it, so an exported song leaves them out unless this
+     * asks for them. Pass `true` to keep them.
+     *
+     * It drops them from every form — `'text'`, `'html'` and `'png-image'` — so
+     * the three stay in agreement. The preview panel itself is untouched: it
+     * keeps listing them among the song's details.
+     */
+    isShowingKeywords?: boolean;
     /**
      * Override the `// …` authoring notes inside the sections. `true` puts them
      * in, `false` leaves them out. Omit to follow what the preview is showing
@@ -781,6 +808,12 @@ export declare class OpenLyric extends OpenLyricPreviewComponent {
      * the getters' `isShowingStrummingPatterns` and reads the same way, turning
      * into `hideStrummingPatterns`; `showNotes` is `isShowingNotes`, turning
      * into `hideNotes`.
+     *
+     * `showKeywords` is the getters' `isShowingKeywords`, turning into
+     * `hideKeywords` — but unlike the others it has no "omitted" state: the
+     * getters default it to `false`, so content leaves the search tags out
+     * unless asked. `undefined` (the internal `getStructure` call) leaves the
+     * render options alone.
      */
     private getContentRenderOptions;
     private buildTextElementMap;
