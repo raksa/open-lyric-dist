@@ -1288,6 +1288,17 @@ included) and `data-pattern-preview-tempo`. The Markdown preview's `Config`
 card puts the same attributes on its pattern cards, with the `Key` as written.
 `open-lyric-plugin-player` reads them to play the patterns.
 
+`OpenLyric` draws each pattern card folded: a `<details>` card (marked
+`data-pattern-collapsible`) whose header — the `#n` index and the label — is
+the `<summary>`, so only the title row shows until the reader opens it. An
+opened card stays open through re-renders (remembered by pattern index for the
+page, so it stays open while the pattern is edited). A control a plugin puts
+in the header should cancel its click's default action, or the press also
+opens or closes the card. Every picture of the song — **Print**, **Download as
+Image**, `getValue()`, `getElementMap()` — shows every card unfolded, as a
+plain `<section>` card with a `<div>` header. The Markdown preview's `Config`
+cards do not fold.
+
 ---
 
 ## The dashboard shell

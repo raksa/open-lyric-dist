@@ -218,6 +218,8 @@ declare function renderOpenLyricEmptyDocumentHtml(helpers?: {
  * forms list them. The `<details>` becomes a plain block of the same class and
  * its summary goes: merely opening it would still draw the toggle row, and an
  * empty `<details>` would grow the browser's own "Details" label instead.
+ *
+ * The strumming pattern cards fold away too, so they are unfolded with them.
  */
 declare function expandOpenLyricExtras(root: any): void;
 export { DEFAULT_STRUMMING_PATTERN_TEXT, OPEN_LYRIC_PATTERN_TARGET_ID_PREFIX, createChordedLyricTextLines, createPreviewHelpers, createPreviewLineEntries, createStrummingPatternPreviewContextFromConfigBody, createStrummingPatternPreviewContextFromMarkdown, escapeHtml, expandOpenLyricExtras, getPreviewSourceLocation, isChordOnlyLineText, isProgressionLineText, normalizeMarkdownRenderableUrls, parseStrummingPatterns, parseStrummingPatternSteps, previewHelpers, renderInlineTextPlainText, renderOpenLyricEmptyDocumentHtml, renderOpenLyricFenceHtml, renderStrummingPatternGrid, sanitizeHtml, translatePreviewLabel, };
