@@ -27,6 +27,7 @@ declare class OpenLyricEditorApplication {
         openLyricSimplifyChords: boolean;
         openLyricShowComments: boolean;
         openLyricShowNotes: boolean;
+        openLyricShowScores: boolean;
         openLyricStructureKeys: {};
         theme: string;
         highlightInvisibleCharacters: boolean;

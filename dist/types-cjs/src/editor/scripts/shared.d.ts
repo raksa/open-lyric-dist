@@ -40,11 +40,13 @@ declare const CONFIG_ENUM_FIELD_VALUES: {
 declare const CONFIG_PATTERN_FIELD_VALUES: {
     Tempo: RegExp;
     Year: RegExp;
+    Version: RegExp;
 };
 /** What a value failing its {@link CONFIG_PATTERN_FIELD_VALUES} pattern is told. */
 declare const CONFIG_PATTERN_FIELD_MESSAGES: {
     Tempo: string;
     Year: string;
+    Version: string;
 };
 declare const CONFIG_LOCALE_SEPARATOR = ",";
 /**
@@ -81,15 +83,15 @@ declare function trimSpaceLikeText(value: any, allowZeroWidthSpace?: boolean): s
 declare function collapseSpaceLikeText(value: any, replacement?: string, allowZeroWidthSpace?: boolean): string;
 declare function normalizeConfigFieldName(fieldName: any): any;
 /**
- * Split a `Locales` value into its comma-separated tags, each with the offsets
- * it occupies inside the value text.
+ * Split a comma-separated value — `Locales`, `Score Notation` — into its
+ * entries, each with the offsets it occupies inside the value text.
  *
  * The offsets are what make this shared: validation turns them into marker
  * columns, and the Monaco completion turns them into a replace range. Empty
  * segments (a stray or trailing comma) are kept rather than dropped — an empty
  * entry is a thing to report, so it must survive the parse.
  */
-declare function parseConfigLocaleEntries(value: any, allowZeroWidthSpace?: boolean): {
+declare function parseConfigListEntries(value: any, allowZeroWidthSpace?: boolean): {
     text: string;
     startOffset: number;
     endOffset: number;
@@ -142,6 +144,7 @@ declare const state: {
     openLyricSimplifyChords: boolean;
     openLyricShowComments: boolean;
     openLyricShowNotes: boolean;
+    openLyricShowScores: boolean;
     openLyricStructureKeys: {};
     theme: string;
     highlightInvisibleCharacters: boolean;
@@ -308,6 +311,7 @@ declare const refs: {
     previewOpenLyricHideKeysBtn: Element | null;
     previewOpenLyricShowCommentsToggle: Element | null;
     previewOpenLyricShowNotesToggle: Element | null;
+    previewOpenLyricShowScoresToggle: Element | null;
     previewOpenLyricSimplifyBtn: Element | null;
     previewSettings: Element | null;
     previewSettingsBtn: Element | null;
@@ -563,10 +567,12 @@ declare const grammar: {
     CONFIG_PATTERN_FIELD_VALUES: {
         Tempo: RegExp;
         Year: RegExp;
+        Version: RegExp;
     };
     CONFIG_PATTERN_FIELD_MESSAGES: {
         Tempo: string;
         Year: string;
+        Version: string;
     };
     CHORD_KEY_GROUPS: {
         name: any;
@@ -594,5 +600,5 @@ declare const helpers: {
     supportsClipboardCopy: typeof supportsClipboardCopy;
     supportsClipboardPaste: typeof supportsClipboardPaste;
 };
-export { CHORD_ANNOTATION_RE, CHORD_KEY_GROUPS, CHORD_SYMBOL_RE, CHORD_SYMBOL_SOURCE, collapseSpaceLikeText, CONFIG_ENUM_FIELD_VALUES, CONFIG_FIELD_ALIASES, CONFIG_FIELD_NAMES, CONFIG_FIELD_MATCH_NAMES, CONFIG_HEADER_RE, CONFIG_KEY_VALUES, CONFIG_LOCALE_SEPARATOR, CONFIG_LOCALE_VALUES, CONFIG_MULTILINE_FIELD_NAMES, CONFIG_PATTERN_FIELD_MESSAGES, CONFIG_PATTERN_FIELD_VALUES, CONFIG_REQUIRED_FIELD_NAMES, BS_DARK_LANGUAGE_THEME, BS_LANGUAGE_THEME, DARK_LANGUAGE_THEME, MONACO_THEME_BY_APP_THEME, DEFAULT_CONTENT, DEFAULT_EDITOR_MODE, DEFAULT_PANEL_VISIBILITY, DEFAULT_THEME, DRAFT_STORAGE_KEY, FORM_SECTION_NAMES, FREE_TEXT_HEADER_RE, FREE_TEXT_SECTION_NAMES, getLeadingSpaceLikeLength, hasScriptBaseLetter, INSTRUMENTAL_DIRECTIVE_RE, INSTRUMENTAL_HEADER_RE, INSTRUMENTAL_SECTION_NAMES, INTRO_DIRECTIVE_RE, INTRO_OR_CUE_DIRECTIVE_RE, INTRO_HEADER_RE, isSpaceLikeCharacter, isValidStrummingPatternValue, LANGUAGE_ID, LANGUAGE_THEME, LEGACY_THEME_STORAGE_KEY, LYRIC_HEADER_RE, LYRIC_SECTION_NAMES, MARKER_OWNER, MONACO_WORD_PATTERN, MONACO_WORD_SEPARATORS, NUMBERED_SECTION_NAMES, normalizeWordSeparators, normalizeStrummingPatternValue, REPEAT_SUFFIX_RE, THEME_STORAGE_KEY, VALIDATION_DELAY_MS, ZERO_WIDTH_SPACE, canRedoDocumentEdit, canUndoDocumentEdit, clearDocumentEditSnapshots, constants, escapeRegex, findCanonicalConfigLocale, redoDocumentEdit, undoDocumentEdit, getCurrentValue, grammar, hasChordProgressionText, hasExternalDocumentSurface, helpers, hideKeptDraftToast, hideUnsavedChangesToast, isSupportedConfigLocale, markDirty, normalizeConfigFieldName, parseConfigLocaleEntries, refreshElementRefs, refs, registerUnloadAttempt, readDocumentLineRange, replaceDocumentLineRange, replaceDocumentText, replaceTextLineRange, resetUnloadAttempts, runtime, shouldAllowInvisibleWordSeparators, showKeptDraftToast, showUnsavedChangesToast, startEditorActivity, setCurrentDocumentContent, setDropActive, setErrorCount, setExternalDocumentSurface, setSimpleEditorValue, setSharedDocumentDate, setStatus, state, supportsClipboardCopy, supportsClipboardPaste, syncEditorActivityState, syncEditorDirtyState, trimSpaceLikeEnd, trimSpaceLikeStart, trimSpaceLikeText, updateStatus, };
+export { CHORD_ANNOTATION_RE, CHORD_KEY_GROUPS, CHORD_SYMBOL_RE, CHORD_SYMBOL_SOURCE, collapseSpaceLikeText, CONFIG_ENUM_FIELD_VALUES, CONFIG_FIELD_ALIASES, CONFIG_FIELD_NAMES, CONFIG_FIELD_MATCH_NAMES, CONFIG_HEADER_RE, CONFIG_KEY_VALUES, CONFIG_LOCALE_SEPARATOR, CONFIG_LOCALE_VALUES, CONFIG_MULTILINE_FIELD_NAMES, CONFIG_PATTERN_FIELD_MESSAGES, CONFIG_PATTERN_FIELD_VALUES, CONFIG_REQUIRED_FIELD_NAMES, BS_DARK_LANGUAGE_THEME, BS_LANGUAGE_THEME, DARK_LANGUAGE_THEME, MONACO_THEME_BY_APP_THEME, DEFAULT_CONTENT, DEFAULT_EDITOR_MODE, DEFAULT_PANEL_VISIBILITY, DEFAULT_THEME, DRAFT_STORAGE_KEY, FORM_SECTION_NAMES, FREE_TEXT_HEADER_RE, FREE_TEXT_SECTION_NAMES, getLeadingSpaceLikeLength, hasScriptBaseLetter, INSTRUMENTAL_DIRECTIVE_RE, INSTRUMENTAL_HEADER_RE, INSTRUMENTAL_SECTION_NAMES, INTRO_DIRECTIVE_RE, INTRO_OR_CUE_DIRECTIVE_RE, INTRO_HEADER_RE, isSpaceLikeCharacter, isValidStrummingPatternValue, LANGUAGE_ID, LANGUAGE_THEME, LEGACY_THEME_STORAGE_KEY, LYRIC_HEADER_RE, LYRIC_SECTION_NAMES, MARKER_OWNER, MONACO_WORD_PATTERN, MONACO_WORD_SEPARATORS, NUMBERED_SECTION_NAMES, normalizeWordSeparators, normalizeStrummingPatternValue, REPEAT_SUFFIX_RE, THEME_STORAGE_KEY, VALIDATION_DELAY_MS, ZERO_WIDTH_SPACE, canRedoDocumentEdit, canUndoDocumentEdit, clearDocumentEditSnapshots, constants, escapeRegex, findCanonicalConfigLocale, redoDocumentEdit, undoDocumentEdit, getCurrentValue, grammar, hasChordProgressionText, hasExternalDocumentSurface, helpers, hideKeptDraftToast, hideUnsavedChangesToast, isSupportedConfigLocale, markDirty, normalizeConfigFieldName, parseConfigListEntries, refreshElementRefs, refs, registerUnloadAttempt, readDocumentLineRange, replaceDocumentLineRange, replaceDocumentText, replaceTextLineRange, resetUnloadAttempts, runtime, shouldAllowInvisibleWordSeparators, showKeptDraftToast, showUnsavedChangesToast, startEditorActivity, setCurrentDocumentContent, setDropActive, setErrorCount, setExternalDocumentSurface, setSimpleEditorValue, setSharedDocumentDate, setStatus, state, supportsClipboardCopy, supportsClipboardPaste, syncEditorActivityState, syncEditorDirtyState, trimSpaceLikeEnd, trimSpaceLikeStart, trimSpaceLikeText, updateStatus, };
 export type { ExternalDocumentSurface };

@@ -17,4 +17,5 @@ export interface RasterizeToPngOptions {
     /** Device-pixel multiplier for the raster (defaults to 2). */
     pixelRatio?: number;
 }
+/** `node` is a staged copy: the colours inside its SVGs are written onto it. */
 export declare function rasterizeNodeToDataUrl(node: HTMLElement, options?: RasterizeToPngOptions): Promise<string>;

@@ -6,7 +6,12 @@ no Vue, no build-time magic — you construct a class, give it a container, and
 `await mount()`.
 
 The song notation these components read is described in
-[`schema.md`](./schema.md).
+[`schema.md`](./schema.md), the sheet music a preview draws in
+[`how-to_open-lyric-score.md`](./how-to_open-lyric-score.md), and the player that
+makes a preview's scores, strumming patterns and chords audible in
+[`how-to_open-lyric-player.md`](./how-to_open-lyric-player.md), and the editor's
+audio transcription in
+[`how-to_open-lyric-transcript.md`](./how-to_open-lyric-transcript.md).
 
 Scope: this document covers the `open-lyric` package only.
 
@@ -19,10 +24,12 @@ npm i open-lyric
 ```
 
 `monaco-editor` (**0.57.x** — the peer range is `^0.57.0`, one minor, because
-`Editor` imports some of Monaco's internal modules) is an **optional peer dependency**: install
-it only if you use `Editor` or `OpenLyricDashboard`. Neither preview loads
-Monaco. Its stylesheets need no wiring — the ESM modules import the CSS they
-need, and those imports stay external for your bundler to pick up.
+`Editor` imports some of Monaco's internal modules) is an **optional peer dependency**: `Editor`
+and `OpenLyricDashboard` need it, the previews and the player do not use it. A
+Vite 8 build needs it installed all the same: `open-lyric` names some of its
+modules, and the build fails where it cannot find them. Its stylesheets need no
+wiring — the ESM modules import the CSS they need, and those imports stay
+external for your bundler to pick up.
 
 ### Requirements
 
@@ -100,7 +107,9 @@ Also exported: `EXTENDED_WORSHIP_BUILD_EXAMPLE`,
 `BETWEEN_THE_VERSES_EXAMPLE`, `FIRE_ON_THE_ALTAR_EXAMPLE`,
 `LEAD_LINE_OFFERING_EXAMPLE`, `HIGHER_THAN_THE_MORNING_EXAMPLE`,
 `MARCH_OF_GRACE_EXAMPLE`, `COMMENTED_DRAFT_TEMPLATE_EXAMPLE`,
-`TWELVE_EIGHT_LANTERNS_EXAMPLE`, `MARKDOWN_DECORATION_DEMO_EXAMPLE`.
+`TWELVE_EIGHT_LANTERNS_EXAMPLE`, `MARKDOWN_DECORATION_DEMO_EXAMPLE`,
+`SILENT_NIGHT_EXAMPLE`. Each of them has a score of its tune.
+`SILENT_NIGHT_EXAMPLE` has two, the second one for piano.
 
 ---
 
@@ -125,7 +134,7 @@ preview.getInfo();
 
 preview.getStructure();
 // ['Intro', 'Verse 1', 'Pre-Chorus', 'Chorus', …]  — ordered part names
-// (the flow only: song notes the Structure leaves out are not in it)
+// (the flow only: sheet music, and song notes the Structure leaves out, are not in it)
 
 preview.getAttachments();
 // [{ title: 'demo.mp3', type: 'audio', link: 'https://example.com/demo.mp3' }]
@@ -147,6 +156,7 @@ preview.isBarsHidden = true; // hide the | bar markers in lyric lines (a progres
 preview.isKeyNotesHidden = true; // hide inline [chord] annotations
 preview.isShowingCommentText = false; // hide the // authoring notes
 preview.isShowingNotes = false; // hide the song notes under the song
+preview.isShowingScores = false; // hide the sheet music
 preview.isControlHidden = true; // hide the floating gear / ⋮ controls
 ```
 
@@ -187,6 +197,35 @@ name, after the flow's parts), and it follows the song in the plain text.
 `getStructure()` and `getInfo().sections` describe the flow, so they leave it
 out. Changing `isShowingNotes` emits `display-change`, like the other display
 settings. The standalone chrome's **Reset** turns it back on.
+
+**Sheet music.** An `ol:Score` fence holds a score in ABC notation. Attach
+`OpenLyricPluginScore` to the preview to draw its staves (see
+[`how-to_open-lyric-score.md`](./how-to_open-lyric-score.md)). Without it, the
+score shows as its notation.
+
+- **Place.** The scores stand between the song's title and the card with its
+  key, time, tempo and Structure, in a group of their own
+  (`.ol-song-view__scores`). Each one is folded behind its title until the
+  reader opens it. An open score takes the width of the preview, up to 60em.
+- **Which ones.** The `Config` field `Score Notation` says which scores show,
+  and in which order: `- Score Notation: Score 1, Score 2`. Without it, none
+  does.
+- **Key.** A score follows the key the song is shown in: its notes, its keys and
+  its chord symbols. `isSimplified` and `isKeyNotesHidden` apply to the chord
+  symbols over the staff, and `isShowingCommentText` to its `//` lines.
+- **The switch.** `isShowingScores` is on by default. Pass
+  `isShowingScores: false` to the constructor to start with it off. The
+  settings popup offers it as **Show sheet music**, its **Reset** turns it back
+  on, and changing it emits `display-change`.
+
+A score is no step of the song, so `getStructure()` and `getInfo().sections`
+leave it out. The getters below include it: `getElementMap()` ends with the
+scores, each an entry keyed by its part name, and the plain text ends with their
+notation.
+
+The Markdown preview shows each score in the card of its fence, as it is
+written: in the key of the source, not folded, and whatever `Score Notation`
+says.
 
 Font and persistence:
 
@@ -243,6 +282,10 @@ Both getters also take `isShowingNotes` (`true` / `false`) to override
 whether the song notes the Structure leaves out are included. Omit it to
 follow the preview. `key` can name such a note; with `isShowingNotes: false`,
 that map is empty.
+
+`isShowingScores` does the same for the sheet music. In the HTML and image forms
+the scores show open, their staves drawn for the size of that export. The
+getters wait for the plugin that draws them.
 
 Scope a map to one section with `key: 'Chorus'`. Add `css` to inject rules that
 apply to the export surface alone, leaving the live preview untouched. A blank
@@ -368,13 +411,17 @@ the dialog remembers which ones you closed
 (`openLyric.powerPointDialogSections` in browser storage). The fields:
 
 - **Include:** Key notes (the chords over the lyrics), Section titles, Section
-  numbers (the flow-index badge), Card frame, Title slide, Song notes, Text
-  outline, All caps.
+  numbers (the flow-index badge), Card frame, Title slide, Song notes, Sheet
+  music, Text outline, All caps.
   - _Song notes_ (on in every preset) adds the song notes the Structure leaves
     out as slides at the end of the deck, after the flow. Whatever the
     preview's **Show song notes** says, the deck follows this switch. A note
     the Structure names is a slide in its place either way. Switching it
     relists the slides.
+  - _Sheet music_ (on in every preset) adds the song's scores as the last
+    slides of the deck, whatever the preview's **Show sheet music** says.
+    _Lines per slide_ counts one line of music (a system) as one line. With
+    _Whole section_, a score goes on one slide, set as small as that takes.
   - _All caps_ sets the lyrics and section titles in capitals. The chords keep
     their case.
 - **Font:** the same font picker as the preview's settings popup. It lists
@@ -556,7 +603,7 @@ Each slide is laid out as in the `.pptx`: the slide background, the pictures,
 and the title slide's text as real text.
 
 - **Fonts.** A web font the page loads and the text is set in (a language
-  plugin's Khmer face, say) is copied into the file, so the text reads in it
+  plugin's script face, say) is copied into the file, so the text reads in it
   on a computer that has none. Only the regular weight is copied, plus bold
   when some text is bold, up to 8 MB in all. A face the page cannot read the
   file of (one installed on the computer, or one another site serves without
@@ -626,13 +673,13 @@ Above the fields, **Preset** works like the presentation dialog's Slide
 style. It reads _Custom_ once a field moves away from a preset. Its built-in
 presets:
 
-| Preset           | Options                                                                                                                                           |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Default          | The options **Reset** gives, the font included.                                                                                                   |
-| Square post      | 1080 × 1080, dark, the words alone (no key notes, section titles, comments, notes, attachments or patterns), text 22px, margin 96, Shrink to fit. |
-| Phone story      | 1080 × 1920, dark, the words alone, text 24px, margin 120, Shrink to fit.                                                                         |
-| Widescreen slide | 1920 × 1080, dark, the words alone, text 24px, margin 96, Shrink to fit.                                                                          |
-| Chord sheet      | The preview's width and the whole song, light, key notes, section titles, notes and patterns but no attachments, a PNG.                           |
+| Preset           | Options                                                                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Default          | The options **Reset** gives, the font included.                                                                                                                |
+| Square post      | 1080 × 1080, dark, the words alone (no key notes, section titles, comments, notes, sheet music, attachments or patterns), text 22px, margin 96, Shrink to fit. |
+| Phone story      | 1080 × 1920, dark, the words alone, text 24px, margin 120, Shrink to fit.                                                                                      |
+| Widescreen slide | 1920 × 1080, dark, the words alone, text 24px, margin 96, Shrink to fit.                                                                                       |
+| Chord sheet      | The preview's width and the whole song, light, key notes, section titles, notes, sheet music and patterns but no attachments, a PNG.                           |
 
 Every preset but Default keeps the font you chose. **Save preset** keeps
 every option under a name of your own, listed under **My presets**, with
@@ -662,12 +709,14 @@ The fields sit in collapsible sections, which stay the way you left them
   **Margin** (0–400 image pixels around the song, 48 by default).
 - **Include:** Key notes (the chords and `|` bars over the lyrics), Section
   titles, Comments (the `//` notes), Song notes (the notes the Structure
-  leaves out, under the song), Attachments and Strumming patterns.
+  leaves out, under the song), Sheet music (the song's scores, open),
+  Attachments and Strumming patterns.
 - **File:** JPEG (the default) or PNG, and, for a PNG, **Transparent
   background**.
 
 The first time, the Include switches start on what the preview is showing
-(Hide Keys, Show comments, Show song notes). After that the dialog opens on
+(Hide Keys, Show comments, Show song notes, Show sheet music). After that the
+dialog opens on
 the options last downloaded with (`openLyric.imageExportOptions` in browser
 storage).
 
@@ -782,6 +831,10 @@ On paper the song keeps the face it is drawn in on screen, whether that comes
 from the Font family setting or from the page around the preview. The window
 Print opens does too.
 
+Sheet music is drawn anew for the width of the page, and every score of the
+lyric preview shows open. The window opens on the click and fills once the
+staves are drawn.
+
 While `onPrint` works, the progress line reads _Preparing print_, then _Sent
 to print_. If it throws or rejects, the line reads _Print failed_ and the
 error goes to the console. Leave it `null`, the default, to print in a window.
@@ -835,6 +888,9 @@ named from the document's title as the image is. It has no options dialog:
   Each `ol:` fence card becomes its title in bold, then one paragraph per
   rendered line: Config entries as `Key: value`, chords in bold, a strumming
   pattern as written.
+- A score whose staves a plugin draws comes through as pictures, one for each
+  line of music, so a page can break between two. Without such a plugin it is
+  its notation, line by line.
 - Elements a plugin marked `data-ol-plugin-ui` are left out, as in Print.
 - The text is set in the preview's font, under the name the face goes by
   outside the page (a plugin's `language.fontNames`, else the family itself).
@@ -876,8 +932,9 @@ be typed by hand: the chords the song already uses, the seven chords of the
 `maj7`, `sus2`, `sus4`, `add9`, `6`, `dim`, `aug` — and an optional bass note).
 A tap puts the chord at the textarea's cursor in the notation the section
 needs: `[G]` before the syllable in a lyric section, a bare space-separated `G`
-in `Instrumental`/`Interlude`, and per line in `Intro`/`Outro`/`Turnaround`
-(bare on a line that already reads as a progression). With the cursor on an
+in `Instrumental`/`Interlude`, per line in `Intro`/`Outro`/`Turnaround`
+(bare on a line that already reads as a progression), and `"G"` before the note
+in a `Score`. With the cursor on an
 existing chord, the tap replaces that chord instead of adding a second one. The
 chord goes into the textarea only — the document changes on **Save**, and
 **Cancel** discards it with the rest of the edit. `Escape` closes the chord panel
@@ -914,7 +971,10 @@ has no section for yet, and leaving it blank gives an unnumbered section
 (`ol:Chorus`). **Add section** writes an empty fence in after the last fence in
 the document and opens that new card's lyric editor, so the next thing you do is
 type. It does not touch `- Structure:` — use the **+** on the Structure row to
-put the new section into the running order.
+put the new section into the running order. A `Score` has no place in that
+order. It joins the `- Score Notation:` list instead, in the same edit, so that
+the lyric preview shows it; the first score of a song brings that field with
+it. A song that has scores but no such field hides them, and stays that way.
 
 Every section card but `ol:Config` also carries a rename tag beside its title.
 It opens the same picker over that section's current name, so `Verse 1` becomes
@@ -922,6 +982,8 @@ It opens the same picker over that section's current name, so `Verse 1` becomes
 fence's ` ```ol: ` line _and_ every `- Structure:` step that named the old
 part, repeat counts included, as a single edit and a single undo step; a name
 another section already has is refused in the picker before anything is written.
+`- Score Notation:` follows a renamed score the same way. A section that becomes
+a `Score` is taken out of the running order, and the picker says so first.
 
 Each card also carries a bin, last in the header. It asks before anything is
 written, and the question says what else goes: **"Delete Verse 1? It is used 2
@@ -933,6 +995,8 @@ merge and their repeat counts add up (`V1CV1` minus the `Chorus` becomes
 `V1x2`), because the notation spells a part sung twice as a repeat rather than
 as two tokens in a row. Emptying the running order entirely leaves
 `- Structure:` declared with no value, the same as clearing any other field.
+A deleted score also goes from `- Score Notation:`, and the question says so. The
+last one takes that line with it, since the field may not be empty.
 `ol:Config` has no bin — every song has exactly one.
 
 Same availability rule as the pencils: a read-only `OpenLyricMarkdownManager`
@@ -942,15 +1006,20 @@ exported image.
 ### Editing a `Config` field from the rendered card
 
 The `ol:Config` card edits field by field rather than as a block. `Key`, `Time`,
-`Tempo`, `Locales`, `Structure` and `Attachments` each open their own picker,
+`Tempo`, `Locales`, `Structure`, `Score Notation` and `Attachments` each open
+their own picker,
 and the free-text fields — `Title`, `Subtitle`, `Description`, `Artist`,
-`Copyright`, `Theme`, `Genre`, `Style`, `Keywords`, `Year` and `Melody` — are
-edited in place: click the value (or the pencil beside it, which is what a
+`Copyright`, `Theme`, `Genre`, `Style`, `Keywords`, `Year`, `Melody` and
+`Version` — are edited in place: click the value (or the pencil beside it, which is what a
 keyboard reaches) and it becomes a
 text input holding that field's source value. **Save** or `Enter` writes the one
 source line back, **Cancel** or `Escape` discards, and one save is one undo
 step. Clearing the input leaves the field declared but empty (`- Artist:`), and
 an empty field shows an "Add <field>" prompt in its place.
+
+`Score Notation` shows the scores it lists as chips. A click on one goes to that
+score's card, its **×** takes it off the list, and **+** offers the song's other
+scores.
 
 The value is always written after the `- Field:` prefix the document already
 has, so an in-place edit cannot rename a field or split it across lines; a
@@ -1133,6 +1202,29 @@ import { registerPlugin, olEditorOpenLyricPluginData } from 'open-lyric';
 registerPlugin('open-lyric', olEditorOpenLyricPluginData);
 ```
 
+The package owns two plugins for the previews too. `OpenLyricPluginScore` draws
+the sheet music as staves. `OpenLyricPluginPlayer` puts a ▶ on the sheet music
+and the strumming patterns, and plays a chord when it is clicked.
+
+```js
+import {
+  OpenLyric,
+  OpenLyricPluginPlayer,
+  OpenLyricPluginScore,
+} from 'open-lyric';
+
+const preview = new OpenLyric({ container, value: song });
+preview.addPlugin('score', new OpenLyricPluginScore());
+preview.addPlugin('player', new OpenLyricPluginPlayer());
+```
+
+[`how-to_open-lyric-score.md`](./how-to_open-lyric-score.md) and
+[`how-to_open-lyric-player.md`](./how-to_open-lyric-player.md) describe them.
+
+The editor has one of its own, too: `EditorPluginTranscript` turns recorded or
+uploaded audio into text at the caret
+([`how-to_open-lyric-transcript.md`](./how-to_open-lyric-transcript.md)).
+
 `addPlugin(id, plugin)` is the same door any other plugin package goes through;
 whatever a host composes is its own choice, and this package requires none.
 
@@ -1143,7 +1235,7 @@ the song's `ol:Config` `Locales` field, and the contribution takes effect only
 while that field names a locale the plugin claims (`language.locales`, which
 defaults to the plugin's id). A song that declares no matching locale renders
 exactly as it would with nothing attached. Matching ignores case and works on
-subtag boundaries, so `- Locales: km` matches a plugin keyed `km-KH`.
+subtag boundaries, so `- Locales: fr` matches a plugin keyed `fr-FR`.
 
 | `language` key | Effect on `OpenLyric` and `OpenLyricMarkdownManager`                                                                                                                                                                                          |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1178,8 +1270,9 @@ What it reaches:
 
 - **The song header**, in both previews: the `ol:Config` field names (`Title`,
   `Subtitle`, `Description`, `Artist`, `Copyright`, `Locales`, `Key`, `Tempo`,
-  `Time`, `Theme`, `Structure`, `Genre`, `Style`, `Keywords`, `Year`,
-  `Melody`, `Attachments`, `Strumming Patterns`) and `Untitled Song`. These
+  `Time`, `Theme`, `Structure`, `Score Notation`, `Genre`, `Style`, `Keywords`,
+  `Year`, `Melody`, `Version`, `Attachments`, `Strumming Patterns`) and
+  `Untitled Song`. These
   are rendered translated, so `getValue({ type: 'html' | 'png-image' })`
   carries them too.
 - **Everything else a standalone preview builds**: the settings popup, the
@@ -1212,7 +1305,7 @@ Rules of the table:
   chord popup, which mounts on the page rather than in the preview.
 - `preview.labelLocale` overrides the per-document rule for the labels only
   (the font stays document-driven). `'auto'` is the default; a locale tag such
-  as `'km-KH'` prints every song's labels in that plugin's language whatever
+  as `'fr-FR'` prints every song's labels in that plugin's language whatever
   its `Locales` say; `'en'`, or a tag no attached plugin claims, prints
   English. Assigning it re-renders a mounted preview.
 
@@ -1286,7 +1379,7 @@ On `OpenLyric`, each strumming-pattern card carries what it is played in:
 `data-pattern-preview-key` (the key the song is shown in, a transposition
 included) and `data-pattern-preview-tempo`. The Markdown preview's `Config`
 card puts the same attributes on its pattern cards, with the `Key` as written.
-`open-lyric-plugin-player` reads them to play the patterns.
+`OpenLyricPluginPlayer` reads them to play the patterns.
 
 `OpenLyric` draws each pattern card folded: a `<details>` card (marked
 `data-pattern-collapsible`) whose header — the `#n` index and the label — is
@@ -1297,7 +1390,47 @@ in the header should cancel its click's default action, or the press also
 opens or closes the card. Every picture of the song — **Print**, **Download as
 Image**, `getValue()`, `getElementMap()` — shows every card unfolded, as a
 plain `<section>` card with a `<div>` header. The Markdown preview's `Config`
-cards do not fold.
+cards do not fold. Scores fold the same way on `OpenLyric` (marked
+`data-score-collapsible`, remembered by part name), and those pictures show them
+open too.
+
+### Drawing part of the song
+
+`onAfterRender` covers the preview on the page. A plugin that draws something in
+the song's own place, such as the staves of a score, also has to draw it in what
+is exported. `onExportRender` is for that:
+
+```js
+const staves = {
+  id: 'staves',
+  apiVersion: 1,
+  surfaces: ['lyric', 'markdown'],
+  onAfterRender(host, { root }) {
+    drawStaves(root); // every render of the preview on the page
+  },
+  async onExportRender(host, { root }) {
+    await drawStaves(root); // what an export is about to be made of
+  },
+};
+```
+
+`root` is an off-screen copy of the song, laid out at the size it is exported
+at. The export waits for the promise. If the hook throws, the error goes to the
+console and the export goes on with what is there. It is called for:
+
+- **Download as Image**, the slide pictures of a deck, and the `'html'` and
+  `'png-image'` forms of `getValue()` and `getElementMap()`.
+- **Print** and **Download as Docx**, when the song has sheet music. For Docx,
+  `root` holds the scores alone.
+
+Each score is an element with these attributes, around its notation as text
+(`.ol-score__source`):
+
+| Attribute                  | Value                                                                                          |
+| -------------------------- | ---------------------------------------------------------------------------------------------- |
+| `data-ol-score-tune`       | The tune to draw: complete ABC notation in the key shown, the `Config`'s time and tempo in it. |
+| `data-ol-score-start-line` | The 1-based source line its body starts at.                                                    |
+| `data-ol-score-origins`    | JSON: for each line of the tune, where in the body it comes from.                              |
 
 ---
 
@@ -1465,10 +1598,10 @@ stays in `localStorage`.
 
 ## Package surface
 
-| Import                | Contents                                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------------ |
-| `open-lyric`          | The four components, base classes, types, `EditorOpenLyricPlugin`, examples, `version`.    |
-| `open-lyric/internal` | **Not public.** Shared internals for the first-party plugin packages. Do not depend on it. |
+| Import                | Contents                                                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `open-lyric`          | The four components, base classes, types, `EditorOpenLyricPlugin`, sheet music (`OpenLyricPluginScore`), the player (`OpenLyricPlayer`, `OpenLyricPlayerPlayground`, `OpenLyricPluginPlayer`), transcription (`EditorPluginTranscript`), examples, `version`. |
+| `open-lyric/internal` | **Not public.** Shared internals for the first-party plugin packages. Do not depend on it.                                                                          |
 
 ```js
 import { version } from 'open-lyric';

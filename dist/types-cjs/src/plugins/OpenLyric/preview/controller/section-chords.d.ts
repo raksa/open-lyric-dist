@@ -16,11 +16,12 @@
  * Notation is decided by the section (`OLFenceDefinition
  * .getPreviewChordInsertStyle`, carried on the pencil as
  * `data-preview-chord-style`): lyric bodies get `[G]` before the syllable, a
- * progression body gets a bare, space-separated `G`, and a mixed body decides
- * per line. The caret sitting on an existing chord swaps that chord rather
- * than stacking a second one on the same syllable.
+ * progression body gets a bare, space-separated `G`, a mixed body decides per
+ * line, and sheet music gets `"G"` before the note. The caret sitting on an
+ * existing chord swaps that chord rather than stacking a second one on the same
+ * syllable.
  */
-type ChordInsertStyle = 'annotation' | 'progression' | 'mixed';
+type ChordInsertStyle = 'annotation' | 'progression' | 'mixed' | 'quoted';
 type ChordInsertion = {
     text: string;
     start: number;
@@ -48,7 +49,7 @@ declare function buildChordSymbol(root: any, quality?: string, bass?: string): s
  * chord the reader has just inserted there is one they will want again on the
  * next line.
  */
-declare function collectSongChords(markdown: any, draftText?: string, limit?: number): string[];
+declare function collectSongChords(markdown: any, draftText?: string, limit?: number, draftStyle?: ChordInsertStyle): string[];
 /** The `Key` value of the document's `Config`, as written (`''` if none). */
 declare function readConfigKeyText(markdown: any): string;
 /**

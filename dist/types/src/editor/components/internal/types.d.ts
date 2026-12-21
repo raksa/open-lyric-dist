@@ -69,6 +69,8 @@ export interface OpenLyricDisplayChangePayload {
     isShowingCommentText?: boolean;
     /** The song notes the Structure leaves out, listed under the song. */
     isShowingNotes?: boolean;
+    /** The song's sheet music (`ol:Score`). */
+    isShowingScores?: boolean;
     /** The transposition override; empty means the Config's original key. */
     keyNote: string;
 }
@@ -272,7 +274,10 @@ export interface OpenLyricContributions {
 export interface OpenLyricRenderContext {
     /** The source value being rendered. */
     value: string;
-    /** The component's mounted render root. */
+    /**
+     * The component's mounted render root — in `onExportRender`, the surface the
+     * export is made of.
+     */
     root: HTMLElement;
 }
 /**
@@ -330,4 +335,12 @@ export interface OpenLyricPlugin {
     onThemeChange?(host: OpenLyricComponentHost, theme: OpenLyricTheme): void;
     onBeforeRender?(host: OpenLyricComponentHost, context: OpenLyricRenderContext): void;
     onAfterRender?(host: OpenLyricComponentHost, context: OpenLyricRenderContext): void;
+    /**
+     * An image or an HTML export is about to be made of `context.root`: an
+     * off-screen surface, laid out, holding the song freshly rendered or a copy
+     * of the live preview. A plugin that draws part of the song itself draws it
+     * here too; the export waits for it. Print and the Word document ask as well
+     * when the song has sheet music, the latter with the scores alone in `root`.
+     */
+    onExportRender?(host: OpenLyricComponentHost, context: OpenLyricRenderContext): void | Promise<void>;
 }

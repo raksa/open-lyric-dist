@@ -16,5 +16,6 @@
  * listeners, so every lookup here is scoped to `refs.preview`.
  */
 declare const SECTION_EDITOR_HINT_TEXT = "One line per lyric line. Use \"Insert chord\" to add a chord at the cursor, or type it in square brackets, like [G].";
+declare const SCORE_EDITOR_HINT_TEXT = "Sheet music in ABC notation. Use \"Insert chord\" to add a chord at the cursor, or type it in quotes before its note, like \"G\"A2.";
 declare function applyPreviewControllerSectionEditingMethods(PreviewControllerClass: any): void;
-export { SECTION_EDITOR_HINT_TEXT, applyPreviewControllerSectionEditingMethods, };
+export { SCORE_EDITOR_HINT_TEXT, SECTION_EDITOR_HINT_TEXT, applyPreviewControllerSectionEditingMethods, };

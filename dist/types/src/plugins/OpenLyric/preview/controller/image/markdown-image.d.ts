@@ -22,6 +22,8 @@ interface OpenLyricMarkdownImageSource {
     backgroundColor: string;
     /** The markup to draw; defaults to `readExportMarkup(root)`. */
     markup?: string;
+    /** Lets the preview's plugins draw their part at the image's own size. */
+    finishSurface?: (surface: HTMLElement) => void | Promise<void>;
 }
 /**
  * A PNG data URI of the Markdown preview drawn as `options` describe, at

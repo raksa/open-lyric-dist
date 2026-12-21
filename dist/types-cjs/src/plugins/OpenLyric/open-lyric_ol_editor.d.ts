@@ -44,12 +44,13 @@ declare const olEditorOpenLyricPluginData: {
                 OLPostChorus: typeof fenceParser.OLPostChorus;
                 OLPreChorus: typeof fenceParser.OLPreChorus;
                 OLRefrain: typeof fenceParser.OLRefrain;
+                OLScore: typeof fenceParser.OLScore;
                 OLSolo: typeof fenceParser.OLSolo;
                 OLTag: typeof fenceParser.OLTag;
                 OLTurnaround: typeof fenceParser.OLTurnaround;
                 OLVamp: typeof fenceParser.OLVamp;
                 OLVerse: typeof fenceParser.OLVerse;
-                definitions: (fenceParser.OLBridge | fenceParser.OLBreakdown | fenceParser.OLChorus | fenceParser.OLConfig | fenceParser.OLFinalChorus | fenceParser.OLInstrumental | fenceParser.OLInterlude | fenceParser.OLIntro | fenceParser.OLNote | fenceParser.OLOutro | fenceParser.OLPostChorus | fenceParser.OLPreChorus | fenceParser.OLRefrain | fenceParser.OLSolo | fenceParser.OLTag | fenceParser.OLTurnaround | fenceParser.OLVamp | fenceParser.OLVerse)[];
+                definitions: (fenceParser.OLBridge | fenceParser.OLBreakdown | fenceParser.OLChorus | fenceParser.OLConfig | fenceParser.OLFinalChorus | fenceParser.OLInstrumental | fenceParser.OLInterlude | fenceParser.OLIntro | fenceParser.OLNote | fenceParser.OLOutro | fenceParser.OLPostChorus | fenceParser.OLPreChorus | fenceParser.OLRefrain | fenceParser.OLScore | fenceParser.OLSolo | fenceParser.OLTag | fenceParser.OLTurnaround | fenceParser.OLVamp | fenceParser.OLVerse)[];
                 definitionsByClassName: any;
                 findFenceDefinition: typeof fenceParser.findFenceDefinition;
                 formatDeclaredPartName: typeof fenceParser.formatDeclaredPartName;
@@ -80,6 +81,7 @@ declare const olEditorOpenLyricPluginData: {
                         OLBreakdown: typeof fenceParser.OLBreakdown;
                         OLVamp: typeof fenceParser.OLVamp;
                         OLSolo: typeof fenceParser.OLSolo;
+                        OLScore: typeof fenceParser.OLScore;
                     };
                     registry: import("./domain/parser/fences/OLFenceRegistry.js").OLFenceRegistry;
                     definitions: any;
@@ -114,6 +116,7 @@ declare const olEditorOpenLyricPluginData: {
                     OLBreakdown: typeof fenceParser.OLBreakdown;
                     OLVamp: typeof fenceParser.OLVamp;
                     OLSolo: typeof fenceParser.OLSolo;
+                    OLScore: typeof fenceParser.OLScore;
                 };
                 OLParser: typeof OLParser;
             };

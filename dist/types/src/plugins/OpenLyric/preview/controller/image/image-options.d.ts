@@ -52,6 +52,8 @@ interface OpenLyricImageExportOptions {
     isShowingCommentText: boolean;
     /** The song notes the Structure leaves out, under the song. */
     isShowingNotes: boolean;
+    /** The song's sheet music (`ol:Score`). */
+    isShowingScores: boolean;
     /** The Config `Attachments` links under the header. */
     isShowingAttachments: boolean;
     isShowingStrummingPatterns: boolean;

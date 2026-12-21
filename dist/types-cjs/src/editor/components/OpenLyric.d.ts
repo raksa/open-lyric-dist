@@ -153,6 +153,14 @@ export interface OpenLyricElementMapOptions extends OpenLyricImageOptions {
      */
     isShowingNotes?: boolean;
     /**
+     * Override the song's sheet music — the `ol:Score` fences `Score Notation`
+     * lists (see {@link OpenLyricOptions.isShowingScores}). `true` keeps them,
+     * each a section of its own, the last of the map; `false` leaves them out.
+     * Omit to follow the preview. As `'text'` a score is its notation; the other forms
+     * carry the staves a score plugin draws.
+     */
+    isShowingScores?: boolean;
+    /**
      * Keep the Config `Attachments` — the song's links (a YouTube reference, a
      * chart PDF) — in the `Info` entry, which is the only entry they can reach:
      * they are listed under the song's header, and a section carries none of
@@ -392,6 +400,14 @@ export interface OpenLyricValueOptions extends OpenLyricImageOptions {
      */
     isShowingNotes?: boolean;
     /**
+     * Override the song's sheet music (see
+     * {@link OpenLyricOptions.isShowingScores}): `true` keeps it, `false`
+     * leaves it out. Omit to follow the preview. As `'text'` a score is its
+     * notation, after the song; the other forms carry the staves a score plugin
+     * draws, open, over it.
+     */
+    isShowingScores?: boolean;
+    /**
      * Keep the Config `Attachments` — the song's links (a YouTube reference, a
      * chart PDF), listed under the header in the rendered forms and as an
      * `- Attachments:` block in the text. On by default, the way the preview
@@ -499,6 +515,13 @@ export interface OpenLyricOptions extends OpenLyricPreviewOptions {
      * like any section, whatever this says, so a note never shows twice.
      */
     isShowingNotes?: boolean;
+    /**
+     * Show the song's sheet music — the `ol:Score` fences `Score Notation` lists
+     * — between the header and the song, each folded behind its title. On by
+     * default (`false` hides it). The staves are drawn by a score plugin; without one attached a
+     * score shows as its notation.
+     */
+    isShowingScores?: boolean;
     /** Transpose the song to this key (empty = original Config key). */
     keyNote?: string;
     /**
@@ -572,6 +595,7 @@ export declare class OpenLyric extends OpenLyricPreviewComponent {
     private keyNotesHiddenValue;
     private showingCommentTextValue;
     private showingNotesValue;
+    private showingScoresValue;
     private keyNoteValue;
     private controlHiddenValue;
     private standaloneChrome;
@@ -606,6 +630,12 @@ export declare class OpenLyric extends OpenLyricPreviewComponent {
      */
     get isShowingNotes(): boolean;
     set isShowingNotes(next: boolean);
+    /**
+     * Whether the song's sheet music is shown — see
+     * {@link OpenLyricOptions.isShowingScores}.
+     */
+    get isShowingScores(): boolean;
+    set isShowingScores(next: boolean);
     /**
      * Whether the standalone chrome's floating controls (the settings gear and
      * the actions `⋮` menu) are hidden. Only affects a standalone (non-adopt)
@@ -807,7 +837,8 @@ export declare class OpenLyric extends OpenLyricPreviewComponent {
      * carried the way the preview panel lists them. `showStrummingPatterns` is
      * the getters' `isShowingStrummingPatterns` and reads the same way, turning
      * into `hideStrummingPatterns`; `showNotes` is `isShowingNotes`, turning
-     * into `hideNotes`.
+     * into `hideNotes`, and `showScores` is `isShowingScores`, turning into
+     * `hideScores`.
      *
      * `showKeywords` is the getters' `isShowingKeywords`, turning into
      * `hideKeywords` — but unlike the others it has no "omitted" state: the

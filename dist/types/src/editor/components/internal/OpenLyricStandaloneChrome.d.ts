@@ -214,6 +214,8 @@ export declare class OpenLyricStandaloneChrome {
      */
     private downloadImage;
     private print;
+    /** `markup` with its sheet music drawn for the page, if it has any. */
+    private drawPrintMarkup;
     /**
      * Print through the host's `onPrint`: the page this chrome would print,
      * made self-contained (`buildOpenLyricPortablePrintPage`), handed over.

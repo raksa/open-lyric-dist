@@ -37,6 +37,9 @@
  *   `padding-bottom`), and while the element's writing mode maps them onto each
  *   other one for one, the second copy says the first one again — see
  *   {@link LOGICAL_TWINS}.
+ * - **What is inside an `<svg>`**, past the colours a stylesheet gives it
+ *   (`svg-paint.ts`). A drawing carries its own looks as attributes, and the
+ *   engine's computed list for one path repeats its whole outline (`d`).
  * - **A custom property the element merely inherits.** `var()` is substituted
  *   at computed-value time, so every value in the output is already resolved
  *   and nothing left in the markup reads a token. The page's whole `--*` theme

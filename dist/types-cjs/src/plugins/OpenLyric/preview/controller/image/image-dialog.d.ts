@@ -42,9 +42,10 @@ interface OpenLyricImageDialogOptions {
     /**
      * The Include switches the image offers, of `isWithKeyNote`,
      * `isShowingSectionTitle`, `isShowingCommentText`, `isShowingNotes`,
-     * `isShowingAttachments` and `isShowingStrummingPatterns` — all of them by
-     * default (the lyric preview). Without any, the Include section is left
-     * out (the Markdown preview, which draws what it shows).
+     * `isShowingScores`, `isShowingAttachments` and
+     * `isShowingStrummingPatterns` — all of them by default (the lyric
+     * preview). Without any, the Include section is left out (the Markdown
+     * preview, which draws what it shows).
      */
     includeFields?: readonly OpenLyricImageIncludeField[];
     /**
@@ -65,7 +66,7 @@ interface OpenLyricImageDialogOptions {
     /** How long the preview waits for the fields to settle before redrawing. */
     previewDelayMs?: number;
 }
-type OpenLyricImageIncludeField = 'isWithKeyNote' | 'isShowingSectionTitle' | 'isShowingCommentText' | 'isShowingNotes' | 'isShowingAttachments' | 'isShowingStrummingPatterns';
+type OpenLyricImageIncludeField = 'isWithKeyNote' | 'isShowingSectionTitle' | 'isShowingCommentText' | 'isShowingNotes' | 'isShowingScores' | 'isShowingAttachments' | 'isShowingStrummingPatterns';
 /**
  * Open the dialog. Resolves with the options the reader downloads with, or
  * `null` when they cancel (the Cancel button, Escape, or a click on the

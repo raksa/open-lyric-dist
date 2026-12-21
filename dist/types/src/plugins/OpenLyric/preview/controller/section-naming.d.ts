@@ -19,14 +19,15 @@ declare function getNextFreeSectionIndexText(declaredPartNames: any, header: any
  *
  * It lands after the last fence in the document rather than at the click's own
  * position: a song grows at the end, and inserting under `Config` would build
- * every song backwards. Returns `null` when the name is not one the parser
- * accepts, so a picker that somehow produced nonsense writes nothing.
+ * every song backwards. A new score is listed in `Score Notation` too, or the
+ * lyric view would not show it. Returns `null` when the name is not one the
+ * parser accepts, so a picker that somehow produced nonsense writes nothing.
  */
 declare function buildSectionInsertion(markdown: any, partName: any): {
-    startLineNumber: number;
-    endLineNumber: number;
     nextLines: string[];
     partName: any;
+    startLineNumber: number;
+    endLineNumber: number;
 } | null;
 /**
  * The fence's opening line as it should read once renamed, or `null`.
@@ -38,11 +39,6 @@ declare function buildSectionInsertion(markdown: any, partName: any): {
  * info.
  */
 declare function buildRenamedFenceHeaderLine(sourceLine: any, expectedPartName: any, nextPartName: any): string | null;
-/**
- * Where the `Config` fence declares `- Structure:`, if it declares it on one
- * line. A value continued onto a second line is left alone rather than
- * half-rewritten.
- */
 declare function findConfigStructureFieldLine(markdown: any): {
     lineNumber: number;
     prefix: string;
@@ -50,14 +46,21 @@ declare function findConfigStructureFieldLine(markdown: any): {
     valueText: string;
 } | null;
 /**
+ * The line that a field new to the `Config` goes in front of: the first field
+ * that comes after it in the canonical order, or the end of the fence. `null`
+ * when the field is there already, or there is no `Config`.
+ */
+declare function findNewConfigFieldLineNumber(markdown: string, fieldName: string): number | null;
+/**
  * The `- Structure:` line with every step naming `partName` re-coded to
  * `nextPartName`, and how many steps that was.
  *
  * Each step keeps whatever followed its code in the source — a repeat suffix
- * such as `x2` — so renaming a part never quietly drops a repeat. A value the
- * structure parser cannot read, or a part with no structure code of its own, is
- * left untouched (`null`): a rename must not be the thing that rewrites a
- * `Structure` the reader has not fixed yet.
+ * such as `x2` — so renaming a part never quietly drops a repeat. A part that
+ * becomes sheet music has no structure code to be called by, so its steps go.
+ * A value the structure parser cannot read is left untouched (`null`): a rename
+ * must not be the thing that rewrites a `Structure` the reader has not fixed
+ * yet.
  */
 declare function buildRenamedStructureLine(sourceLine: any, partName: any, nextPartName: any): {
     changedCount: number;
@@ -65,17 +68,13 @@ declare function buildRenamedStructureLine(sourceLine: any, partName: any, nextP
 } | null;
 /**
  * The one document edit a rename is: the fence's opening line, plus the
- * `- Structure:` line when it names the part, and every line between them
- * written back unchanged.
- *
- * One range rather than two writes is the whole point — one user action stays
- * one undo step, and the document can never be left half-renamed.
+ * `- Structure:` and `- Score Notation:` lines when they name the part.
  */
 declare function buildSectionRenameEdit(markdown: any, headerLineNumber: any, partName: any, nextPartName: any): {
-    startLineNumber: any;
-    endLineNumber: any;
-    nextLines: string[];
     structureStepCount: number;
+    startLineNumber: number;
+    endLineNumber: number;
+    nextLines: string[];
 } | null;
 /** How many `- Structure:` steps name `partName` right now. */
 declare function countStructureStepsForPart(markdown: any, partName: any): number;
@@ -101,21 +100,17 @@ declare function buildRemovedStructureLine(sourceLine: any, partName: any): {
 } | null;
 /**
  * The one document edit a delete is: the fence's whole source range, one blank
- * line beside it, and the `- Structure:` line when it names the part — with
- * every line between them written back unchanged.
- *
- * One range rather than two writes, for the same reason the rename uses one:
- * one user action stays one undo step, and the song can never be left with a
- * running order pointing at a section that is gone.
+ * line beside it, and the `- Structure:` and `- Score Notation:` lines when
+ * they name the part.
  *
  * Refuses (`null`) when the range no longer opens and closes this fence, so a
  * control left behind by stale markup deletes nothing.
  */
 declare function buildSectionDeleteEdit(markdown: any, fenceStartLineNumber: any, fenceEndLineNumber: any, partName: any): {
+    structureStepCount: number;
     startLineNumber: number;
     endLineNumber: number;
     nextLines: string[];
-    structureStepCount: number;
 } | null;
 /**
  * The section just before `partName` in the document, so focus has somewhere to
@@ -129,6 +124,8 @@ declare function getPrecedingSectionPartName(markdown: any, partName: any): stri
  * running order, and a reader who never opens the text panel would have no
  * other way to find that out.
  */
-declare function describeSectionDeletion(structureStepCount: any): string;
+declare function describeSectionDeletion(structureStepCount: any, { isInScoreNotation }?: {
+    isInScoreNotation?: boolean | undefined;
+}): string;
 declare function applyPreviewControllerSectionNamingMethods(PreviewControllerClass: any): void;
-export { applyPreviewControllerSectionNamingMethods, buildRemovedStructureLine, buildRenamedFenceHeaderLine, buildRenamedStructureLine, buildSectionDeleteEdit, buildSectionInsertion, buildSectionRenameEdit, collectDeclaredSectionPartNames, countStructureStepsForPart, describeSectionDeletion, findConfigStructureFieldLine, getNextFreeSectionIndexText, getPrecedingSectionPartName, getSectionTypeOptions, };
+export { applyPreviewControllerSectionNamingMethods, buildRemovedStructureLine, buildRenamedFenceHeaderLine, buildRenamedStructureLine, buildSectionDeleteEdit, buildSectionInsertion, buildSectionRenameEdit, collectDeclaredSectionPartNames, countStructureStepsForPart, describeSectionDeletion, findConfigStructureFieldLine, findNewConfigFieldLineNumber, getNextFreeSectionIndexText, getPrecedingSectionPartName, getSectionTypeOptions, };

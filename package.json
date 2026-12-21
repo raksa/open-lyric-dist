@@ -1,7 +1,7 @@
 {
   "name": "open-lyric",
-  "version": "0.1.115",
-  "description": "Embeddable, framework-free Open Lyric components: song editor, markdown preview, lyric preview, and dashboard shell.",
+  "version": "0.1.130",
+  "description": "Embeddable, framework-free Open Lyric components: song editor, markdown preview, lyric preview, dashboard shell, drawn sheet music, a player for scores, strumming patterns and chords, and audio transcription.",
   "license": "MIT",
   "author": "raksa <eng.raksa@gmail.com>",
   "homepage": "https://github.com/raksa/open-lyric-dist#readme",
@@ -58,7 +58,10 @@
     "worship",
     "editor",
     "monaco",
-    "khmer",
+    "sheet-music",
+    "abc-notation",
+    "strumming",
+    "transcription",
     "open-lyric"
   ],
   "dependencies": {
@@ -67,6 +70,7 @@
     "@tonaljs/interval": "^5.1.0",
     "@tonaljs/key": "^4.11.2",
     "@tonaljs/note": "^4.12.1",
+    "abcjs": "^6.7.3",
     "docx": "^9.6.1",
     "html-to-image": "^1.11.13",
     "marked": "^17.0.5",

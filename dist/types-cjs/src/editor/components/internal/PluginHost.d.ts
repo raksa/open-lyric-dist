@@ -66,6 +66,11 @@ export declare class PluginHost {
     /** Fan out `onAfterRender`, then apply `renderers` contributions to the
      * freshly rendered DOM (each render pass starts from clean markup). */
     handleAfterRender(context: OpenLyricRenderContext): void;
+    /**
+     * Let every plugin finish an off-screen export surface, one after the other.
+     * One that fails is reported, and the export goes on with what is there.
+     */
+    handleExportRender(context: OpenLyricRenderContext): Promise<void>;
     /** Called from the component's `destroy()`. Detaches every plugin quietly. */
     destroyAll(): void;
     /**

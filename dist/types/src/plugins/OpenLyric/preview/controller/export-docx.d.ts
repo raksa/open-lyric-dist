@@ -1,3 +1,4 @@
+import { pictureDocxScores } from './docx-scores.js';
 import { type OpenLyricEmbedFontsOptions, type OpenLyricFontNames } from './pptx/export-fonts.js';
 declare function loadDocxModule(): any;
 declare function convertNodeListToDocxBlocks(docxModule: any, nodes: any, context?: {}): any[];
@@ -55,5 +56,5 @@ declare function createMarkdownPreviewDocxDocument(docxModule: any, previewRoot:
     fonts?: readonly MarkdownPreviewDocxFont[];
 }): any;
 declare function applyPreviewControllerDocxExportMethods(PreviewControllerClass: any): void;
-export { applyPreviewControllerDocxExportMethods, convertNodeListToDocxBlocks, createMarkdownPreviewDocxDocument, getMarkdownPreviewDocxPackOverrides, getMarkdownPreviewDocxFontFamilies, loadDocxModule, readMarkdownPreviewDocxFonts, };
+export { applyPreviewControllerDocxExportMethods, convertNodeListToDocxBlocks, createMarkdownPreviewDocxDocument, getMarkdownPreviewDocxPackOverrides, getMarkdownPreviewDocxFontFamilies, loadDocxModule, pictureDocxScores, readMarkdownPreviewDocxFonts, };
 export type { MarkdownPreviewDocxFont };

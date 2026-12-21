@@ -88,3 +88,9 @@ export declare const MARKDOWN_DECORATION_DEMO_EXAMPLE: string;
  * the per-line reading `Intro` shares with `Outro`.
  */
 export declare const BEFORE_THE_LIGHT_EXAMPLE: string;
+/**
+ * Silent Night (`example14-sheet-music`) — sheet music in two `Score`
+ * sections: the tune with its chords and words, then the same tune for piano
+ * on two staves.
+ */
+export declare const SILENT_NIGHT_EXAMPLE: string;

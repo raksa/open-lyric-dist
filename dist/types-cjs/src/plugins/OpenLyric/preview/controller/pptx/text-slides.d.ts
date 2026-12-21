@@ -67,6 +67,12 @@ interface OpenLyricPowerPointSectionData {
      * slide deck carries or not by its `isWithNotes`.
      */
     isNote?: boolean;
+    /**
+     * Sheet music, listed last — which a picture deck carries or not by its
+     * `isWithScores`. Its lines are its notation, which nobody reads off a
+     * slide, so a text deck leaves it out.
+     */
+    isScore?: boolean;
 }
 interface OpenLyricPowerPointPresentationData {
     title?: string;

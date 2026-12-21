@@ -91,6 +91,7 @@ declare class OLFenceDefinition {
      * - `mixed` — decided per line: bare on a line that already reads as a
      *   progression (a `|` beside a chord, or a `{c:}`/`{p:}` cue), `[G]`
      *   everywhere else.
+     * - `quoted` — `"G"` before the note (sheet music).
      */
     getPreviewChordInsertStyle(): string;
     /**

@@ -16,6 +16,7 @@ import { OLOutro } from './fences/OLOutro.js';
 import { OLPostChorus } from './fences/OLPostChorus.js';
 import { OLPreChorus } from './fences/OLPreChorus.js';
 import { OLRefrain } from './fences/OLRefrain.js';
+import { OLScore } from './fences/OLScore.js';
 import { OLSolo } from './fences/OLSolo.js';
 import { OLTag } from './fences/OLTag.js';
 import { OLTurnaround } from './fences/OLTurnaround.js';
@@ -41,8 +42,9 @@ declare const types: {
     OLBreakdown: typeof OLBreakdown;
     OLVamp: typeof OLVamp;
     OLSolo: typeof OLSolo;
+    OLScore: typeof OLScore;
 };
-declare const definitions: (OLBridge | OLBreakdown | OLChorus | OLConfig | OLFinalChorus | OLInstrumental | OLInterlude | OLIntro | OLNote | OLOutro | OLPostChorus | OLPreChorus | OLRefrain | OLSolo | OLTag | OLTurnaround | OLVamp | OLVerse)[];
+declare const definitions: (OLBridge | OLBreakdown | OLChorus | OLConfig | OLFinalChorus | OLInstrumental | OLInterlude | OLIntro | OLNote | OLOutro | OLPostChorus | OLPreChorus | OLRefrain | OLScore | OLSolo | OLTag | OLTurnaround | OLVamp | OLVerse)[];
 declare const registry: OLFenceRegistry;
 declare const definitionsByClassName: any;
 declare const parser: {
@@ -66,6 +68,7 @@ declare const parser: {
         OLBreakdown: typeof OLBreakdown;
         OLVamp: typeof OLVamp;
         OLSolo: typeof OLSolo;
+        OLScore: typeof OLScore;
     };
     registry: OLFenceRegistry;
     definitions: any;
@@ -86,4 +89,4 @@ declare function getFenceHeaderError(info: any): string;
 declare function getFenceHeaderFix(info: any): any;
 declare function getFenceSnippetDefinitions(): any;
 declare function getRequiredDeclaredPartNames(): any;
-export { OLBridge, OLBreakdown, OLChorus, OLConfig, OLFenceDefinition, OLFinalChorus, OLFreeTextFence, OLInstrumental, OLInstrumentalFence, OLInterlude, OLIntro, OLLyricFence, OLNote, OLOutro, OLPostChorus, OLPreChorus, OLRefrain, OLSolo, OLTag, OLTurnaround, OLVamp, OLVerse, definitions, definitionsByClassName, findFenceDefinition, formatDeclaredPartName, getFenceBlockKind, getFenceHeaderError, getFenceHeaderFix, getFenceSnippetDefinitions, getRequiredDeclaredPartNames, parseFenceHeader, parser, registry, types, };
+export { OLBridge, OLBreakdown, OLChorus, OLConfig, OLFenceDefinition, OLFinalChorus, OLFreeTextFence, OLInstrumental, OLInstrumentalFence, OLInterlude, OLIntro, OLLyricFence, OLNote, OLOutro, OLPostChorus, OLPreChorus, OLRefrain, OLScore, OLSolo, OLTag, OLTurnaround, OLVamp, OLVerse, definitions, definitionsByClassName, findFenceDefinition, formatDeclaredPartName, getFenceBlockKind, getFenceHeaderError, getFenceHeaderFix, getFenceSnippetDefinitions, getRequiredDeclaredPartNames, parseFenceHeader, parser, registry, types, };

@@ -312,6 +312,13 @@ export declare abstract class OpenLyricPreviewComponent extends OpenLyricCompone
      */
     protected renderNow(): void;
     /**
+     * Let the attached plugins draw their part of the song on `root`, a laid-out
+     * off-screen surface an export is about to be made of (`onExportRender`).
+     * The component's own getters do this; the page's exports, which copy the
+     * live preview, call it on their copy.
+     */
+    finishExportSurface(root: HTMLElement): Promise<void>;
+    /**
      * Run a host render hook. A host's callback is arbitrary page code, so a
      * throw from it is reported and swallowed the way a plugin hook's is
      * (`PluginHost.safe`): the render pass — and, on `onWillRender`, the render

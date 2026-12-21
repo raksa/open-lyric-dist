@@ -74,6 +74,15 @@ declare function parseStrummingPatternSteps(patternText: any, options?: {}): {
     sourceOffset: number;
 }[];
 declare function renderStrummingPatternGrid(patternText: any, timeSignatureText: any, options?: {}): string;
+/**
+ * Whether the reader can see `element`. A browser may give what is in a closed
+ * `<details>` a place on the page as if it were open.
+ */
+declare function isElementShown(element: Element): boolean;
+/** What makes a score's `<details>` keep the state the reader left it in. */
+declare function getScoreDisclosureAttributes(partName: string): string;
+/** Fold every score, for a song that takes the place of the one on show. */
+declare function forgetOpenScores(): void;
 declare function renderStrummingPatternCards(patternLines: any, timeSignatureText: any, options?: {}): string;
 declare function createPreviewHelpers(viewOptions?: {}): {
     createStrummingPatternPreviewContextFromConfigBody(configBody: any, options?: {}): {
@@ -85,7 +94,7 @@ declare function createPreviewHelpers(viewOptions?: {}): {
         timeSignatureText: string;
     } | null;
     createPreviewTargetId: typeof createPreviewTargetId;
-    createPreviewLineEntries(body: any, sourceLocation: any, allowZwspSeparators: any): {
+    createPreviewLineEntries(body: any, sourceLocation: any, allowZwspSeparators?: boolean): {
         isComment?: boolean | undefined;
         text: string;
         lineNumber: any;
@@ -101,6 +110,7 @@ declare function createPreviewHelpers(viewOptions?: {}): {
     renderEmptyBody: typeof renderEmptyFenceBody;
     renderLineCollection(lines: any, options?: {}): string;
     renderLyricLineCollection(lines: any): string;
+    renderScore(body: string, sourceLocation: any): string;
     renderMixedLineCollection(lines: any): string;
     renderStrummingPatternCards: typeof renderStrummingPatternCards;
     renderStructureValue: typeof renderStructureValue;
@@ -116,7 +126,7 @@ declare const previewHelpers: {
         timeSignatureText: string;
     } | null;
     createPreviewTargetId: typeof createPreviewTargetId;
-    createPreviewLineEntries(body: any, sourceLocation: any, allowZwspSeparators: any): {
+    createPreviewLineEntries(body: any, sourceLocation: any, allowZwspSeparators?: boolean): {
         isComment?: boolean | undefined;
         text: string;
         lineNumber: any;
@@ -132,6 +142,7 @@ declare const previewHelpers: {
     renderEmptyBody: typeof renderEmptyFenceBody;
     renderLineCollection(lines: any, options?: {}): string;
     renderLyricLineCollection(lines: any): string;
+    renderScore(body: string, sourceLocation: any): string;
     renderMixedLineCollection(lines: any): string;
     renderStrummingPatternCards: typeof renderStrummingPatternCards;
     renderStructureValue: typeof renderStructureValue;
@@ -147,7 +158,7 @@ declare function renderOpenLyricFenceHtml(info: any, body: any, sourceLocation?:
         timeSignatureText: string;
     } | null;
     createPreviewTargetId: typeof createPreviewTargetId;
-    createPreviewLineEntries(body: any, sourceLocation: any, allowZwspSeparators: any): {
+    createPreviewLineEntries(body: any, sourceLocation: any, allowZwspSeparators?: boolean): {
         isComment?: boolean | undefined;
         text: string;
         lineNumber: any;
@@ -163,6 +174,7 @@ declare function renderOpenLyricFenceHtml(info: any, body: any, sourceLocation?:
     renderEmptyBody: typeof renderEmptyFenceBody;
     renderLineCollection(lines: any, options?: {}): string;
     renderLyricLineCollection(lines: any): string;
+    renderScore(body: string, sourceLocation: any): string;
     renderMixedLineCollection(lines: any): string;
     renderStrummingPatternCards: typeof renderStrummingPatternCards;
     renderStructureValue: typeof renderStructureValue;
@@ -186,7 +198,7 @@ declare function renderOpenLyricEmptyDocumentHtml(helpers?: {
         timeSignatureText: string;
     } | null;
     createPreviewTargetId: typeof createPreviewTargetId;
-    createPreviewLineEntries(body: any, sourceLocation: any, allowZwspSeparators: any): {
+    createPreviewLineEntries(body: any, sourceLocation: any, allowZwspSeparators?: boolean): {
         isComment?: boolean | undefined;
         text: string;
         lineNumber: any;
@@ -202,6 +214,7 @@ declare function renderOpenLyricEmptyDocumentHtml(helpers?: {
     renderEmptyBody: typeof renderEmptyFenceBody;
     renderLineCollection(lines: any, options?: {}): string;
     renderLyricLineCollection(lines: any): string;
+    renderScore(body: string, sourceLocation: any): string;
     renderMixedLineCollection(lines: any): string;
     renderStrummingPatternCards: typeof renderStrummingPatternCards;
     renderStructureValue: typeof renderStructureValue;
@@ -209,7 +222,7 @@ declare function renderOpenLyricEmptyDocumentHtml(helpers?: {
 }): any;
 /**
  * Unfold every Config extras disclosure inside `root` — the header's Theme,
- * Genre, Style, Keywords, Year and Melody rows and its Attachments list.
+ * Genre, Style, Keywords, Year, Melody and Version rows and its Attachments list.
  *
  * The panel renders them folded (`renderConfigExtras`), which is a reader's
  * convenience — a picture of the song has nothing to click, so a printout, an
@@ -219,7 +232,8 @@ declare function renderOpenLyricEmptyDocumentHtml(helpers?: {
  * its summary goes: merely opening it would still draw the toggle row, and an
  * empty `<details>` would grow the browser's own "Details" label instead.
  *
- * The strumming pattern cards fold away too, so they are unfolded with them.
+ * The strumming pattern cards and the sheet music fold away too, so they are
+ * unfolded with them.
  */
 declare function expandOpenLyricExtras(root: any): void;
-export { DEFAULT_STRUMMING_PATTERN_TEXT, OPEN_LYRIC_PATTERN_TARGET_ID_PREFIX, createChordedLyricTextLines, createPreviewHelpers, createPreviewLineEntries, createStrummingPatternPreviewContextFromConfigBody, createStrummingPatternPreviewContextFromMarkdown, escapeHtml, expandOpenLyricExtras, getPreviewSourceLocation, isChordOnlyLineText, isProgressionLineText, normalizeMarkdownRenderableUrls, parseStrummingPatterns, parseStrummingPatternSteps, previewHelpers, renderInlineTextPlainText, renderOpenLyricEmptyDocumentHtml, renderOpenLyricFenceHtml, renderStrummingPatternGrid, sanitizeHtml, translatePreviewLabel, };
+export { DEFAULT_STRUMMING_PATTERN_TEXT, OPEN_LYRIC_PATTERN_TARGET_ID_PREFIX, createChordedLyricTextLines, createPreviewHelpers, createPreviewLineEntries, createStrummingPatternPreviewContextFromConfigBody, createStrummingPatternPreviewContextFromMarkdown, escapeHtml, expandOpenLyricExtras, forgetOpenScores, getPreviewSourceLocation, getScoreDisclosureAttributes, isChordOnlyLineText, isElementShown, isProgressionLineText, normalizeMarkdownRenderableUrls, parseStrummingPatterns, parseStrummingPatternSteps, previewHelpers, renderInlineTextPlainText, renderOpenLyricEmptyDocumentHtml, renderOpenLyricFenceHtml, renderStrummingPatternGrid, sanitizeHtml, translatePreviewLabel, };

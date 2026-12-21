@@ -76,6 +76,11 @@ interface OpenLyricPowerPointSlideStyle {
      * slide where it stands in the flow either way.
      */
     isWithNotes: boolean;
+    /**
+     * The song's sheet music — its `ol:Score` fences — as the last slides of
+     * the deck. A line of music counts as a line of `linesPerSlide`.
+     */
+    isWithScores: boolean;
     /** A dark (or light) edge around the text, the way film subtitles carry one. */
     isTextOutlined: boolean;
     /** The lyrics and section titles in capitals; the chords keep their case. */
@@ -400,6 +405,8 @@ interface OpenLyricPowerPointPreviewSlide {
     partName: string;
     chunkIndex: number;
     totalChunks: number;
+    /** Sheet music: how many slides it takes hangs on the size it is set in. */
+    isScore?: boolean;
 }
 /**
  * The title slide's id. A lyric window's is `<step>:<window>`; the empty
@@ -432,23 +439,26 @@ declare function countOpenLyricPowerPointLines(html: string): number;
  * `''` for a counted line with nothing left.
  */
 declare function readOpenLyricPowerPointLineWords(html: string): string[];
+/** Which of the sections that follow the song's flow a deck carries. */
+type OpenLyricPowerPointSectionChoice = Pick<OpenLyricPowerPointSlideStyle, 'isWithNotes'> & Partial<Pick<OpenLyricPowerPointSlideStyle, 'isWithScores'>>;
 /**
  * The sections the deck sets out in `style`, in order: the flow's, then —
  * unless `isWithNotes` is off — the song notes the Structure leaves out
- * (`isNote`), which the presentation data lists after it.
+ * (`isNote`), then — unless `isWithScores` is off — its sheet music
+ * (`isScore`), the order the presentation data lists them in.
  */
-declare function listOpenLyricPowerPointSections(presentationData: OpenLyricPowerPointPresentationData | null | undefined, style: Pick<OpenLyricPowerPointSlideStyle, 'isWithNotes'>): OpenLyricPowerPointSectionData[];
+declare function listOpenLyricPowerPointSections(presentationData: OpenLyricPowerPointPresentationData | null | undefined, style: OpenLyricPowerPointSectionChoice): OpenLyricPowerPointSectionData[];
 /**
  * `presentationData` with only the sections the deck sets out in `style` —
  * for the text slides, which walk the data themselves.
  */
-declare function selectOpenLyricPowerPointSections<T extends OpenLyricPowerPointPresentationData>(presentationData: T, style: Pick<OpenLyricPowerPointSlideStyle, 'isWithNotes'>): T;
+declare function selectOpenLyricPowerPointSections<T extends OpenLyricPowerPointPresentationData>(presentationData: T, style: OpenLyricPowerPointSectionChoice): T;
 /**
  * The parts of `presentationData` the deck sets out in `style`, in the order
  * they are first sung, each once — what the map is keyed by, and what the
  * dialog's preview steps through.
  */
-declare function listOpenLyricPowerPointParts(presentationData: OpenLyricPowerPointPresentationData | null | undefined, style: Pick<OpenLyricPowerPointSlideStyle, 'isWithNotes'>): OpenLyricPowerPointSectionData[];
+declare function listOpenLyricPowerPointParts(presentationData: OpenLyricPowerPointPresentationData | null | undefined, style: OpenLyricPowerPointSectionChoice): OpenLyricPowerPointSectionData[];
 /**
  * How many slides each part takes in `style`, by part name in first-sung
  * order: one each unsplit; split into windows of `linesPerSlide`, a part's

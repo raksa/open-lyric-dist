@@ -16,7 +16,7 @@
 import 'monaco-editor/features/register.all';
 import 'monaco-editor/editor/standalone/browser/quickAccess/standaloneCommandsQuickAccess.js';
 import 'monaco-editor/languages/definitions/markdown/register';
-import { attachMobileSpellcheckMarkerHoverSelection } from './monaco-marker-hover-segmentation.js';
+import { attachMobileSpellcheckMarkerHoverSelection } from './monaco-spellcheck-marker-hover.js';
 import * as monaco from 'monaco-editor/editor/editor.api';
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 export { EditorWorker, attachMobileSpellcheckMarkerHoverSelection, monaco };

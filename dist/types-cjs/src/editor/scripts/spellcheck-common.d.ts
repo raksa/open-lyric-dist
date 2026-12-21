@@ -64,6 +64,19 @@ declare function getWordSeparatorRewrites(): {
  * `postProcessTranscriptText`. No caller needs to know which language it is.
  */
 declare function getSegmentationActionLabel(languageCode: any): string;
+/** The marker code of a misspelling in a language that declares none. */
+declare const SPELLCHECK_MARKER_CODE = "open-lyric-spellcheck";
+/**
+ * The code a language's misspelling markers carry, which Monaco shows in the
+ * problem hover as `spellcheck(<code>)`: the spec's `markerCode` (km-KH says
+ * `khmer-lint`, the engine behind it), else `open-lyric-spellcheck`.
+ */
+declare function getSpellcheckMarkerCode(languageCode: any): string;
+/**
+ * Whether a marker code names a spellcheck misspelling: the default code, or
+ * the `markerCode` of any registered language.
+ */
+declare function isSpellcheckMarkerCode(code: any): boolean;
 /** Every registered language offering a re-segmentation command. */
 declare function getSegmentationCapableSpecifications(): {
     actionLabel: string;
@@ -89,4 +102,4 @@ declare function getSpellcheckTokenPatterns(): {
     pattern: RegExp;
 }[];
 declare function loadDictionary(languageCodeOrSpecification: any): Promise<import("./typo-dictionary.js").TypoDictionary | null>;
-export { createDictionarySnapshot, detectLanguageCode, dictionaryTableHas, getAvailableSpellcheckSpecifications, getDictionaryPrefixSuggestions, getDictionaryConfig, getSuggestionDictionaryConfigs, getSpellcheckSpecification, getSpellcheckTokenPatterns, getInvisibleWordSeparators, getSegmentationActionLabel, getSegmentationCapableSpecifications, getWordSeparator, getWordSeparatorRewrites, getWordSuggestTriggerCharacters, hasAnyWordBaseCharacter, hasWordBaseCharacter, loadDictionary, mergeDictionarySuggestions, normalizeSpellcheckLookupWord, normalizeLanguageCode, normalizeWord, restoreDictionaryFromSnapshot, };
+export { SPELLCHECK_MARKER_CODE, createDictionarySnapshot, detectLanguageCode, dictionaryTableHas, getAvailableSpellcheckSpecifications, getDictionaryPrefixSuggestions, getDictionaryConfig, getSuggestionDictionaryConfigs, getSpellcheckSpecification, getSpellcheckTokenPatterns, getInvisibleWordSeparators, getSegmentationActionLabel, getSegmentationCapableSpecifications, getSpellcheckMarkerCode, getWordSeparator, getWordSeparatorRewrites, getWordSuggestTriggerCharacters, hasAnyWordBaseCharacter, hasWordBaseCharacter, isSpellcheckMarkerCode, loadDictionary, mergeDictionarySuggestions, normalizeSpellcheckLookupWord, normalizeLanguageCode, normalizeWord, restoreDictionaryFromSnapshot, };
