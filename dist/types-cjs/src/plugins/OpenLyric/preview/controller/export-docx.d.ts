@@ -41,6 +41,21 @@ declare function getMarkdownPreviewDocxPackOverrides(documentFile: any): {
     path: string;
     data: string;
 }[];
+/** The Word document properties a song can fill in. */
+interface SongDocxProperties {
+    /** The file's Author: the song's `Artist`, else its writers. */
+    creator?: string;
+    /** The file's Tags: the song's `Keywords`. */
+    keywords?: string;
+}
+/**
+ * The document properties a song gives its Word file — Word shows them under
+ * File › Info and searches them. `creator` is the song's `Artist`, or else
+ * its `Lyricist` and `Composer`; `keywords` its `Keywords`, comma-separated.
+ * Each is left out when the song declares none, and a document with no
+ * `ol:Config` gives nothing, so the defaults stand.
+ */
+declare function readSongDocxProperties(markdownText: unknown): SongDocxProperties;
 /**
  * Build the `docx` `Document` for a rendered Markdown preview — the Markdown
  * preview's "Download DOCX" document, without the panel around it: the caller
@@ -49,12 +64,16 @@ declare function getMarkdownPreviewDocxPackOverrides(documentFile: any): {
  * process rendering through `renderMarkdownPreview` — builds the same file.
  * `fonts` are carried in the file ({@link readMarkdownPreviewDocxFonts}).
  */
-declare function createMarkdownPreviewDocxDocument(docxModule: any, previewRoot: any, { title, bodyFontFamily, codeFontFamily, fonts, }?: {
+declare function createMarkdownPreviewDocxDocument(docxModule: any, previewRoot: any, { title, bodyFontFamily, codeFontFamily, fonts, creator, keywords, }?: {
     title?: string;
     bodyFontFamily?: string;
     codeFontFamily?: string;
     fonts?: readonly MarkdownPreviewDocxFont[];
+    /** The file's Author ({@link readSongDocxProperties}). */
+    creator?: string;
+    /** The file's Tags ({@link readSongDocxProperties}). */
+    keywords?: string;
 }): any;
 declare function applyPreviewControllerDocxExportMethods(PreviewControllerClass: any): void;
-export { applyPreviewControllerDocxExportMethods, convertNodeListToDocxBlocks, createMarkdownPreviewDocxDocument, getMarkdownPreviewDocxPackOverrides, getMarkdownPreviewDocxFontFamilies, loadDocxModule, pictureDocxScores, readMarkdownPreviewDocxFonts, };
+export { applyPreviewControllerDocxExportMethods, convertNodeListToDocxBlocks, createMarkdownPreviewDocxDocument, readSongDocxProperties, getMarkdownPreviewDocxPackOverrides, getMarkdownPreviewDocxFontFamilies, loadDocxModule, pictureDocxScores, readMarkdownPreviewDocxFonts, };
 export type { MarkdownPreviewDocxFont };

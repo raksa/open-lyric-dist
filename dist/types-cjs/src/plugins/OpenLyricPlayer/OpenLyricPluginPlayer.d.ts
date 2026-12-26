@@ -72,4 +72,5 @@ export declare class OpenLyricPluginPlayer implements OpenLyricPlugin {
     onMount(host: OpenLyricComponentHost): void;
     onUnmount(host: OpenLyricComponentHost): void;
     onAfterRender(host: OpenLyricComponentHost, context: OpenLyricRenderContext): void;
+    onAfterPatch(host: OpenLyricComponentHost): void;
 }

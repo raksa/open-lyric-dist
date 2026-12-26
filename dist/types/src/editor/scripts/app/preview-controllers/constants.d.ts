@@ -6,7 +6,8 @@ declare const ADD_SECTION_ACTION_ROOT_SELECTOR = "[data-preview-action=\"toggle-
 declare const SECTION_RENAME_ACTION_ROOT_SELECTOR = "[data-preview-action=\"edit-section-title\"]";
 declare const SECTION_DELETE_ACTION_ROOT_SELECTOR = "[data-preview-action=\"delete-section\"]";
 declare const CONFIG_KEY_ACTION_ROOT_SELECTOR = "[data-preview-action=\"toggle-config-key-menu\"]";
-declare const CONFIG_ATTACHMENT_ACTION_ROOT_SELECTOR = "[data-preview-action=\"toggle-config-attachment-menu\"]";
+/** The "+", and the pencil of a link that is there. */
+declare const CONFIG_ATTACHMENT_ACTION_ROOT_SELECTOR = "[data-preview-action=\"toggle-config-attachment-menu\"], [data-preview-action=\"edit-config-attachment\"]";
 declare const CONFIG_LOCALE_ACTION_ROOT_SELECTOR = "[data-preview-action=\"toggle-config-locale-menu\"]";
 declare const CONFIG_TIME_ACTION_ROOT_SELECTOR = "[data-preview-action=\"toggle-config-time-menu\"]";
 declare const CONFIG_TEMPO_ACTION_ROOT_SELECTOR = "[data-preview-action=\"toggle-config-tempo-menu\"]";

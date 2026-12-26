@@ -1,6 +1,5 @@
 import { hasChordProgressionText } from '../../../editor/scripts/shared.js';
 import { createPreviewTargetId } from '../domain/fence-locations.js';
-declare const DEFAULT_STRUMMING_PATTERN_TEXT = "---- | ---- | ---- | ----";
 declare const OPEN_LYRIC_PATTERN_TARGET_ID_PREFIX = "ol-song-view-pattern";
 declare function escapeHtml(input: any): string;
 declare function sanitizeHtml(html: any): string;
@@ -73,6 +72,19 @@ declare function parseStrummingPatternSteps(patternText: any, options?: {}): {
     breakBefore: boolean;
     sourceOffset: number;
 }[];
+/** A bar of rests: a new pattern, still to be tapped in. */
+declare function createBlankStrummingPattern(timeSignatureText: unknown): string;
+/** How many beats a pattern lasts in this time, a short last one included. */
+declare function countStrummingPatternBeats(patternText: string, timeSignatureText: unknown, options?: {}): number;
+/**
+ * The pattern with one more beat of rests at its end (`change` 1) or without
+ * its last beat (-1); `null` when that would leave nothing.
+ *
+ * A short last beat is filled up first. A new one is set apart as the others
+ * are: what stands between two beats comes back bar by bar, so `d-u- | d-u-`
+ * goes on with a bar line and `d-u-d-u- | d-u-` without one.
+ */
+declare function resizeStrummingPattern(patternText: string, change: number, timeSignatureText: unknown, options?: {}): string | null;
 declare function renderStrummingPatternGrid(patternText: any, timeSignatureText: any, options?: {}): string;
 /**
  * Whether the reader can see `element`. A browser may give what is in a closed
@@ -115,6 +127,7 @@ declare function createPreviewHelpers(viewOptions?: {}): {
     renderStrummingPatternCards: typeof renderStrummingPatternCards;
     renderStructureValue: typeof renderStructureValue;
     translateLabel(label: any): string;
+    translateSectionName(name: any): string;
 };
 declare const previewHelpers: {
     createStrummingPatternPreviewContextFromConfigBody(configBody: any, options?: {}): {
@@ -147,6 +160,7 @@ declare const previewHelpers: {
     renderStrummingPatternCards: typeof renderStrummingPatternCards;
     renderStructureValue: typeof renderStructureValue;
     translateLabel(label: any): string;
+    translateSectionName(name: any): string;
 };
 declare function renderOpenLyricFenceHtml(info: any, body: any, sourceLocation?: null, helpers?: {
     createStrummingPatternPreviewContextFromConfigBody(configBody: any, options?: {}): {
@@ -179,6 +193,7 @@ declare function renderOpenLyricFenceHtml(info: any, body: any, sourceLocation?:
     renderStrummingPatternCards: typeof renderStrummingPatternCards;
     renderStructureValue: typeof renderStructureValue;
     translateLabel(label: any): string;
+    translateSectionName(name: any): string;
 }): any;
 /**
  * What the markdown preview renders for a document with nothing in it.
@@ -219,10 +234,12 @@ declare function renderOpenLyricEmptyDocumentHtml(helpers?: {
     renderStrummingPatternCards: typeof renderStrummingPatternCards;
     renderStructureValue: typeof renderStructureValue;
     translateLabel(label: any): string;
+    translateSectionName(name: any): string;
 }): any;
 /**
- * Unfold every Config extras disclosure inside `root` — the header's Theme,
- * Genre, Style, Keywords, Year, Melody and Version rows and its Attachments list.
+ * Unfold every Config extras disclosure inside `root` — the header's credit,
+ * Duration, Theme, Genre, Style, Keywords, Scripture, Year, Melody, Album,
+ * Songbook and Version rows and its Attachments list.
  *
  * The panel renders them folded (`renderConfigExtras`), which is a reader's
  * convenience — a picture of the song has nothing to click, so a printout, an
@@ -236,4 +253,4 @@ declare function renderOpenLyricEmptyDocumentHtml(helpers?: {
  * unfolded with them.
  */
 declare function expandOpenLyricExtras(root: any): void;
-export { DEFAULT_STRUMMING_PATTERN_TEXT, OPEN_LYRIC_PATTERN_TARGET_ID_PREFIX, createChordedLyricTextLines, createPreviewHelpers, createPreviewLineEntries, createStrummingPatternPreviewContextFromConfigBody, createStrummingPatternPreviewContextFromMarkdown, escapeHtml, expandOpenLyricExtras, forgetOpenScores, getPreviewSourceLocation, getScoreDisclosureAttributes, isChordOnlyLineText, isElementShown, isProgressionLineText, normalizeMarkdownRenderableUrls, parseStrummingPatterns, parseStrummingPatternSteps, previewHelpers, renderInlineTextPlainText, renderOpenLyricEmptyDocumentHtml, renderOpenLyricFenceHtml, renderStrummingPatternGrid, sanitizeHtml, translatePreviewLabel, };
+export { OPEN_LYRIC_PATTERN_TARGET_ID_PREFIX, countStrummingPatternBeats, createBlankStrummingPattern, createChordedLyricTextLines, createPreviewHelpers, createPreviewLineEntries, createStrummingPatternPreviewContextFromConfigBody, createStrummingPatternPreviewContextFromMarkdown, escapeHtml, expandOpenLyricExtras, forgetOpenScores, getPreviewSourceLocation, getScoreDisclosureAttributes, isChordOnlyLineText, isElementShown, isProgressionLineText, normalizeMarkdownRenderableUrls, parseStrummingPatterns, parseStrummingPatternSteps, previewHelpers, renderInlineTextPlainText, renderOpenLyricEmptyDocumentHtml, renderOpenLyricFenceHtml, renderStrummingPatternGrid, resizeStrummingPattern, sanitizeHtml, translatePreviewLabel, };

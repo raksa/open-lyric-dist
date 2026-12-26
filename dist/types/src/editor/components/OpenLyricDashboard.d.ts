@@ -7,11 +7,18 @@ export interface OpenLyricDashboardDraft {
     content: string;
     fileName?: string;
     sharedDocumentDate?: string;
+    /** The text is in no file yet: Save is offered from the start. */
+    unsaved?: boolean;
 }
 /** Extra document metadata handed to the `onValueChange`/`saveValue` hooks. */
 export interface OpenLyricDashboardDraftContext {
     fileName: string;
     sharedDocumentDate: string;
+    /**
+     * With `onValueChange`: whether the text is in no file. Return it from
+     * `loadValue`, and the page still says so after a reload.
+     */
+    unsaved?: boolean;
 }
 export type OpenLyricDashboardLoadValue = () => Promise<OpenLyricDashboardDraft | string | null> | OpenLyricDashboardDraft | string | null;
 export type OpenLyricDashboardOnValueChange = (value: string, context: OpenLyricDashboardDraftContext) => void | Promise<void>;

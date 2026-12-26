@@ -12,9 +12,14 @@
  * - **Text** is translated only where the preview itself wrote it: inside a
  *   control (`button`, `label`, `option`, …), the popup and menus, a section
  *   title, a structure step — see {@link isTranslatableTextParent}. Lyrics, field
- *   values and everything else the author wrote are never looked at.
+ *   values and everything else the author wrote are never looked at. Two parts
+ *   of a value are: the name of a section on a link to its card, which reads as
+ *   the card's own title does, and what is marked with `data-ol-translate`.
  * - **`title`, `aria-label`, `placeholder` and `label`** (an `<optgroup>`'s
- *   heading, an `<option>`'s short form) are translated on any element.
+ *   heading, an `<option>`'s short form) are translated on any element, and so
+ *   are what a screen reader says besides a name (`aria-description`,
+ *   `aria-roledescription`) and the words the stylesheet draws in a field or
+ *   pane (`data-config-empty-label`, `data-empty-text`, `data-ol-caption`).
  * - A string is translated when the table has it exactly, or through a
  *   **pattern** entry — a key with `{0}` / `{1}` placeholders
  *   (`'Edit {0}'`), whose captures are translated in turn. A trailing colon
@@ -35,6 +40,12 @@ declare const NO_TRANSLATE_ATTRIBUTE = "data-ol-no-translate";
  */
 declare function createLabelTranslator(labels: Labels): (text: string) => string;
 declare class LabelLocalizer {
+    private static readonly byRoot;
+    /**
+     * The labels in use where `element` stands: those of the nearest root around
+     * it. For a popup that is opened from there but lives elsewhere in the page.
+     */
+    static labelsAt(element: Element | null): Labels;
     private readonly root;
     private readonly getLabels;
     private labels;
@@ -73,17 +84,18 @@ declare class LabelLocalizer {
     refresh(): void;
     /**
      * Take the current table. Returns whether it has entries; recompiles the
-     * patterns only when its content actually changed (a host hands back a new
-     * object on every read).
+     * patterns only when its content actually changed (a host may hand back a
+     * new object on every read).
      */
     private adoptLabels;
     private finishPass;
     /**
      * After the preview changed something on its own: revisit just what changed.
      * A table that changed meanwhile (the song's `Locales` were edited) needs
-     * every node again.
+     * every node again. It comes by itself, once the preview is done; who
+     * measures what it has just drawn calls it first.
      */
-    private flush;
+    flush(): void;
     destroy(): void;
     /** The translation of one string; the string itself when there is none. */
     translate(text: string): string;

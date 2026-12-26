@@ -11,7 +11,7 @@
  * line again. Rewriting a score is therefore a map over its tokens.
  */
 export type ScoreLineKind = 'blank'
-/** `// …`, or ABC's own `% …`. */
+/** `// …`, ABC's own `% …`, or a block the engraver draws nothing of. */
  | 'comment'
 /** `%%score {RH | LH}` and the other `%%` settings. */
  | 'directive'
@@ -56,6 +56,19 @@ export interface ScoreToken {
     problem?: string;
     /** What to write in its place, when there is one answer; may be ''. */
     fix?: string;
+    /** Where the problem, and what the fix replaces, begins in front of it. */
+    problemStart?: number;
+    /**
+     * With a problem and no fix: whether it can be taken out for somebody who
+     * asks for that. It says nothing here, but may have been meant to: a chord
+     * symbol without its quotes, or a sharp.
+     */
+    isRemovable?: boolean;
+    /**
+     * With a problem: whether the engraver passes over the token alone, and so
+     * reads every note around it for as long as it is written.
+     */
+    isPassedOver?: boolean;
     /** Note: `^`, `^^`, `_`, `__`, `=`, `^/`, `_/`, or empty. */
     accidental?: string;
     /** Note or rest: the letter it is written with. */
@@ -68,6 +81,11 @@ export interface ScoreToken {
     symbol?: string;
     /** Bar: the ending it opens (`1`, `1,3`, `"last time"`), or empty. */
     ending?: string;
+    /**
+     * Bar: whether the ending over the bar in front stops at it, though it is a
+     * thin line: `| [|]`.
+     */
+    endsEnding?: boolean;
     /** Tuplet: `p` notes in the time of `q`, for the next `r` notes. */
     tuplet?: {
         p: number;
@@ -96,13 +114,60 @@ export interface ScoreLine {
     /** Music line: every character, in order. */
     tokens: ScoreToken[];
     problem?: string;
+    /** What to write in its place, when there is one answer; may be ''. */
+    fix?: string;
+    /** With a problem and no fix: whether it can go, as a token can. */
+    isRemovable?: boolean;
 }
+/**
+ * Where a line of music needs a blank to be read as one: in front of the colon
+ * of `Z:|`, a rest and the end of a repeat, which is the field `Z:` otherwise.
+ * -1 where it needs none.
+ */
+export declare const findScoreLineGap: (text: string) => number;
+/** A line of music with that blank, where it needs one. */
+export declare function keepScoreLineMusic(text: string): string;
+/** A line without the remark at its end, and the blanks in front of that. */
+export declare const cutScoreRemark: (text: string) => string;
 /** The `!name!` decorations abcjs draws. */
 export declare const SCORE_DECORATIONS: ReadonlySet<string>;
+/** The name of `!fermata!`; `!^fermata!` asks for it above the staff. */
+export declare const readDecorationName: (text: string) => string;
+/**
+ * Whether a sign says how a note is played — an accent, a trill, a finger —
+ * and so says nothing at a rest. `macros` are the letters a score gives a
+ * meaning of its own.
+ */
+export declare function isScoreNoteSign(text: string, macros?: ReadonlyMap<string, string>): boolean;
+/**
+ * Whether a sign goes where its note goes: how it is played, and the colour of
+ * its head, which a rest can have as well.
+ */
+export declare const isScoreNotesOwnSign: (text: string, macros?: ReadonlyMap<string, string>) => boolean;
 /**
  * The tokens of one music line. `macros` are the letters the score's `U:`
  * lines define as decorations.
  */
 export declare function tokenizeScoreMusic(line: string, macros?: ReadonlySet<string>): ScoreToken[];
+/**
+ * Whether the tie at `index` can be dotted: the engraver reads `.-` only with
+ * a single note right behind it, or a slur that begins there.
+ */
+export declare function canDotScoreTie(tokens: readonly ScoreToken[], index: number): boolean;
+/** The letters the `U:` lines of a score give a meaning of their own. */
+export declare const readScoreMacros: (lines: readonly Pick<ScoreLine, "field">[]) => ReadonlyMap<string, string>;
+/** The name a `V:` field gives. */
+export declare const readScoreVoiceId: (value?: string) => string;
+/** The voice the music is in at the end of a line. */
+export declare function findScoreVoiceAtEnd(lines: readonly ScoreLine[], index: number): string;
+/**
+ * The line of music that is drawn as one with the line `index`, which ends
+ * with a `\`. `null` for a line without one, and where it joins nothing: at
+ * the end of the score, in front of another voice, and where something stands
+ * between the two that has no place inside a line of music, such as a title.
+ */
+export declare function findContinuedScoreLine(lines: readonly ScoreLine[], index: number): number | null;
+/** A line of music as an edit leaves it, without the `\` it ended with. */
+export declare function cutScoreContinuation({ text, tokens }: ScoreLine, edited?: string): string;
 /** Read a whole score body, one {@link ScoreLine} per source line. */
 export declare function parseScoreLines(sourceLines: readonly string[]): ScoreLine[];

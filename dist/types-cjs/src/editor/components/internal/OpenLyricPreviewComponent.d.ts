@@ -1,7 +1,7 @@
 import { OpenLyricComponent } from './OpenLyricComponent.js';
 import type { OpenLyricPrintHandler } from './print-page.js';
 import { type OpenLyricExportAction, type OpenLyricExportKind } from './export-actions.js';
-import { type OpenLyricEditorLike, type OpenLyricFontFaceList, type OpenLyricFontFaceSection, type OpenLyricPreviewOptions, type OpenLyricRenderHook, type OpenLyricTheme } from './types.js';
+import { type OpenLyricEditorLike, type OpenLyricFontFaceList, type OpenLyricFontFaceSection, type OpenLyricPreviewOptions, type OpenLyricRenderHook, type OpenLyricSearchContributionSpec, type OpenLyricTheme } from './types.js';
 /**
  * Shared base for the two read-only previews (`OpenLyric`, the lyric preview,
  * and `OpenLyricMarkdownManager`, the markdown preview).
@@ -75,6 +75,10 @@ export declare abstract class OpenLyricPreviewComponent extends OpenLyricCompone
     private fontSizeValue;
     private fontFacesValue;
     private labelLocaleValue;
+    /** What the last document with words in it declared: see `labelLocale`. */
+    private lastSongLocales;
+    /** The last answer of {@link resolveLabels}, and the tables it is made of. */
+    private lastLabels;
     private labelLocalizer;
     private readonly boundDoubleClick;
     constructor(options?: OpenLyricPreviewOptions);
@@ -98,8 +102,12 @@ export declare abstract class OpenLyricPreviewComponent extends OpenLyricCompone
      *
      * With an editor attached the editor is authoritative (`value` reads
      * through it), so only the typography is refreshed.
+     *
+     * `drawn` are the elements the host drew anew. The attached plugins put back
+     * what belongs on them (`onAfterPatch`, `renderers`) before this returns, so
+     * that the host can measure the page.
      */
-    syncRenderedValue(next: string): void;
+    syncRenderedValue(next: string, drawn?: readonly HTMLElement[]): void;
     get editor(): OpenLyricEditorLike | null;
     set editor(next: OpenLyricEditorLike | null);
     get isWeakRef(): boolean;
@@ -201,8 +209,7 @@ export declare abstract class OpenLyricPreviewComponent extends OpenLyricCompone
     private resolvePluginFontFamily;
     /**
      * The `language` contributions of the attached plugins that claim a locale
-     * `value` declares, in attach order — what everything resolved per document
-     * (the font stack, the label translations) reads.
+     * `value` declares, in attach order.
      */
     private getDocumentLanguageContributions;
     /** The `language` contributions of the attached plugins claiming any of `wantedLocales`. */
@@ -222,10 +229,18 @@ export declare abstract class OpenLyricPreviewComponent extends OpenLyricCompone
      */
     get resolvedLabelLocale(): string;
     /**
+     * {@link resolvedLabelLocale} for a document other than the mounted one: the
+     * language {@link resolveLabels} answers in.
+     */
+    resolveLabelLocale(value: string): string;
+    /**
      * Which language the fixed labels are printed in:
      *
      * - `'auto'` (the default) — the document decides: the labels of a composed
      *   language plugin whose locale the song's `Locales` declare, else English.
+     *   A song without `Locales` that is written in the letters of a language the
+     *   browser puts before English has the labels in that one. A blank document
+     *   goes by the browser's languages and by the song that was here before it.
      * - a locale tag (`'km-KH'`) — that language for every song, whatever its
      *   `Locales` say, taken from the attached plugin that claims the tag.
      * - `'en'`, or any tag no attached plugin claims — English.
@@ -235,19 +250,37 @@ export declare abstract class OpenLyricPreviewComponent extends OpenLyricCompone
      */
     get labelLocale(): string;
     set labelLocale(next: string);
-    /**
-     * The `language` contributions the labels are read from: the document's own
-     * under `labelLocale: 'auto'`, else those of the plugins claiming the locale
-     * a reader or host pinned.
-     */
-    private getLabelLanguageContributions;
+    /** The locales the labels are looked up by: see {@link labelLocale}. */
+    private getLabelLocales;
+    /** The languages of the reader that `value`, which names none, is written in. */
+    private listReaderLocalesOf;
     /**
      * {@link resolvedLabels} for a document other than the mounted one — for a
      * host that renders part of a document itself (the app panels' incremental
      * paths) and must match what a full render would print. The first attached
      * plugin to translate a label wins.
      */
-    resolveLabels(value: string): Record<string, string>;
+    resolveLabels(value: string): Readonly<Record<string, string>>;
+    /**
+     * The language `text` is written in, with its label translations: that of
+     * the first attached plugin whose labels share letters with it. `null` for
+     * Latin letters, which do not tell one language from another, and for a
+     * script no attached plugin brings.
+     */
+    findTextLanguage(text: string): {
+        locale: string;
+        labels: Readonly<Record<string, string>>;
+    } | null;
+    /**
+     * What the attached plugins' `language.syllablePattern` part words into
+     * syllables with, in attach order.
+     */
+    get syllablePatterns(): RegExp[];
+    /**
+     * What the attached plugins' `language.search` say, all in one: the first
+     * plugin that has a word, or a letter, says what it is.
+     */
+    get searchLanguage(): Required<OpenLyricSearchContributionSpec>;
     /**
      * {@link resolvedLabels} as the renderers' `labels` option — spread into
      * every subclass's `getRenderOptions()`. Nothing at all when no label is
@@ -300,6 +333,18 @@ export declare abstract class OpenLyricPreviewComponent extends OpenLyricCompone
     protected getPluginStyleHost(): HTMLElement | null;
     /** Render the current value to a detached string (used by getters). */
     protected renderCurrentHtml(): string;
+    /**
+     * How the page's app draws this panel (`attachPreviewComponents`), when one
+     * does. It puts more on the panel than the markup — what the song is edited
+     * with — so every redraw it did not ask for itself has to go through it.
+     */
+    drawThroughApp: (() => void) | null;
+    /** The markup alone: what the app draws with before it adds the rest. */
+    drawMarkup(): void;
+    /** What was added to the markup since, in the label language: to measure it. */
+    translateNow(): void;
+    /** Redraw for a setting, a theme or a plugin that changed. */
+    protected redraw(): void;
     /**
      * Re-render into the mounted root; safe to call any time. Each pass fires
      * the host hooks and the plugin render hooks (`onWillRender` /

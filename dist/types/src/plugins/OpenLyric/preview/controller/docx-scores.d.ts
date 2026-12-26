@@ -9,6 +9,8 @@
 import { type FinishSurface } from '../../../../editor/components/internal/page-scores.js';
 /** A picture of a system, for `export-docx.ts` to put in the document. */
 declare const DOCX_SCORE_PICTURE_CLASS = "ol-score__picture";
+/** On the picture of a system that the score has begin a new page. */
+declare const DOCX_SCORE_PAGE_CLASS = "ol-score__picture--page";
 /**
  * Put pictures in the place of the scores under `root`, a detached copy of the
  * Markdown preview. One that cannot be drawn is left as it is.
@@ -17,4 +19,4 @@ declare function pictureDocxScores(root: HTMLElement, { finishSurface, fontFamil
     finishSurface?: FinishSurface;
     fontFamily?: string;
 }): Promise<void>;
-export { DOCX_SCORE_PICTURE_CLASS, pictureDocxScores };
+export { DOCX_SCORE_PAGE_CLASS, DOCX_SCORE_PICTURE_CLASS, pictureDocxScores };

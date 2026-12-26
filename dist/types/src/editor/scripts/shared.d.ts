@@ -41,12 +41,18 @@ declare const CONFIG_PATTERN_FIELD_VALUES: {
     Tempo: RegExp;
     Year: RegExp;
     Version: RegExp;
+    Capo: RegExp;
+    CCLI: RegExp;
+    Duration: RegExp;
 };
 /** What a value failing its {@link CONFIG_PATTERN_FIELD_VALUES} pattern is told. */
 declare const CONFIG_PATTERN_FIELD_MESSAGES: {
     Tempo: string;
     Year: string;
     Version: string;
+    Capo: string;
+    CCLI: string;
+    Duration: string;
 };
 declare const CONFIG_LOCALE_SEPARATOR = ",";
 /**
@@ -136,6 +142,7 @@ declare const state: {
     editorMode: string;
     currentDocumentContent: string;
     lastSavedContent: string;
+    lastSavedUnsaved: boolean;
     fileName: string;
     sharedDocumentDate: string;
     openLyricPluginAvailable: boolean;
@@ -160,14 +167,18 @@ declare const state: {
         en: boolean;
     };
     dirty: boolean;
+    unsaved: boolean;
+    savesToFile: boolean;
     dragDepth: number;
     errorCount: number;
     validationTimer: number;
 };
 declare const runtime: {
+    documentDraftSource: DocumentDraftSource | null;
     editorActivityCount: number;
     unsavedChangesToastTimer: number;
-    keptDraftToastTimer: number;
+    pageNoticeTimer: number;
+    pageNoticeReadAt: number;
     unloadAttemptCount: number;
     unloadAttemptResetTimer: number;
     languageRegistered: boolean;
@@ -243,6 +254,7 @@ declare const refs: {
     keyboardToggleBtn: Element | null;
     loadBlankExampleBtn: Element | null;
     loadSelectedExampleBtn: Element | null;
+    newSongBtn: Element | null;
     openBtn: Element | null;
     parseRawTextBtn: Element | null;
     parseRawTextSubmitBtn: Element | null;
@@ -336,6 +348,10 @@ declare const refs: {
     topbarActionsMenu: Element | null;
     topbarResetBtn: Element | null;
     topbarSaveBtn: Element | null;
+    topbarSaveHint: Element | null;
+    saveHint: Element | null;
+    songEditBtn: Element | null;
+    songNewBtn: Element | null;
     editorPanel: Element | null;
     openLyricPanel: Element | null;
     openLyricPreview: Element | null;
@@ -355,9 +371,10 @@ declare const refs: {
     status: Element | null;
     unsavedChangesToast: Element | null;
     unsavedChangesToastAttempts: Element | null;
-    keptDraftToast: Element | null;
-    keptDraftToastText: Element | null;
-    keptDraftToastOpenBtn: Element | null;
+    pageNotice: Element | null;
+    pageNoticeText: Element | null;
+    pageNoticeAction: Element | null;
+    pageNoticeClose: Element | null;
 };
 /**
  * Re-resolve element refs after shell panel markup lands in the DOM.
@@ -372,12 +389,37 @@ declare const refs: {
  * repeated calls cannot clobber user panel toggles.
  */
 declare function refreshElementRefs(): void;
+/**
+ * A date and time as the reader's browser writes them, in digits where it has
+ * no dates in their language: Chrome writes `2026 M12 24` for a Khmer one.
+ */
+declare function formatDateTime(date: Date, options: Intl.DateTimeFormatOptions): string;
 declare function setSharedDocumentDate(value: any): void;
 declare function setStatus(message: any): void;
 declare function supportsClipboardCopy(): boolean;
 declare function supportsClipboardPaste(): boolean;
 declare function syncEditorActivityState(): void;
 declare function startEditorActivity(): () => void;
+/**
+ * Text that is typed but not in the document yet — the open fields of the
+ * markdown preview. Whatever takes the document out of the page (Save,
+ * download, share, leaving) asks for it first; loading another document drops
+ * it.
+ */
+interface DocumentDraftSource {
+    hasDirty(): boolean;
+    /** `false` when something typed could not be written. */
+    commitAll(options?: {
+        keepOpen?: boolean;
+    }): boolean;
+    dropAll(): void;
+}
+declare function registerDocumentDraftSource(source: DocumentDraftSource | null): void;
+declare function hasDirtyDocumentDrafts(): boolean;
+declare function commitDocumentDrafts(options?: {
+    keepOpen?: boolean;
+}): boolean;
+declare function dropDocumentDrafts(): void;
 /**
  * Mirror the unsaved-changes flag onto the editor panel as `data-dirty`, which
  * is what paints the panel's red top border (`styles/shell.scss`), and onto
@@ -418,12 +460,23 @@ declare function resetUnloadAttempts(): void;
 declare function showUnsavedChangesToast(remainingAttempts?: number): void;
 declare function hideUnsavedChangesToast(): void;
 /**
- * Say that this tab restored its own draft and kept the one another tab had
- * written since (`EditorPreferencesStore.loadKeptDrafts`), under its file
- * name. The toast's button opens Reset Draft, which lists it.
+ * Whether a change is lost when the page is closed, for who has not pressed
+ * Save: each sentence is a label of its own.
  */
-declare function showKeptDraftToast(fileName: any): void;
-declare function hideKeptDraftToast(): void;
+declare const KEPT_SENTENCES: string[];
+/** The same in short, for who has pressed "Done" and looks at the song. */
+declare const DONE_SENTENCES: string[];
+/** The one button of a notice. */
+interface PageNoticeAction {
+    label: string;
+    run: () => void;
+}
+/**
+ * Say something over whatever view is open: the status line is behind a button
+ * on a phone. Each sentence is a label of its own, for the page's language.
+ */
+declare function showPageNotice(sentences: string[], action?: PageNoticeAction | null, shownMs?: number): void;
+declare function hidePageNotice(): void;
 declare function updateStatus(): void;
 declare function setErrorCount(nextErrorCount: any): void;
 /**
@@ -447,6 +500,58 @@ interface ExternalDocumentSurface {
  */
 declare function setExternalDocumentSurface(surface: ExternalDocumentSurface | null): void;
 declare function hasExternalDocumentSurface(): boolean;
+/** A change within one line, in the shape Monaco reports its changes in. */
+interface DocumentLineChange {
+    isFlush: false;
+    changes: Array<{
+        range: {
+            startLineNumber: number;
+            startColumn: number;
+            endLineNumber: number;
+            endColumn: number;
+        };
+        text: string;
+    }>;
+}
+/**
+ * Make the document writable before Monaco exists.
+ *
+ * In Monaco mode the document lives in Monaco's model, but Monaco loads
+ * lazily — after the page is usable, and on a slow connection long after.
+ * Until then the document is the text this module holds
+ * (`state.currentDocumentContent`, what {@link getCurrentValue} reads), and a
+ * write to it raises no editor event to re-render, autosave and flag as
+ * unsaved from. `listener` is that fan-out
+ * (`OpenLyricEditorApplication.handleEditorContentChange`), run synchronously
+ * after each such write, as Monaco's change event would be, and told which line
+ * the write changed if it was one: only that line's card is drawn again then.
+ *
+ * Registering it is also what makes that text a document surface at all
+ * ({@link hasWritableDocumentSurface}): with nobody listening — a bare
+ * component, a preview with no application behind it — a write would change
+ * text that nothing shows or keeps, so it is refused instead. `null` detaches.
+ */
+declare function setPreBootDocumentListener(listener: ((change: DocumentLineChange | null) => void) | null): void;
+/**
+ * Hear of every {@link replaceDocumentLineRange} that returns `false`.
+ *
+ * Its callers keep their form open then, with what was typed in it, but
+ * nothing says why — and a one-click control has no form, so it just seems
+ * dead. The page says it for all of them from here. It runs before the caller
+ * gets its `false`, which leaves the last word to a caller with something more
+ * exact to say. `null` detaches.
+ */
+declare function setRefusedDocumentWriteListener(listener: (() => void) | null): void;
+/**
+ * Whether a write to the document has somewhere to land: a host-held
+ * document, the simple editor's textarea, Monaco — or, before Monaco has
+ * booted, the text held here once the application listens for its changes.
+ *
+ * The one test behind every in-preview edit control (`canEditPreviewSections`,
+ * `getLiveDocumentModel`): a control is offered exactly where
+ * {@link replaceDocumentLineRange} can take its edit.
+ */
+declare function hasWritableDocumentSurface(): boolean;
 declare function getCurrentValue(): any;
 declare function setCurrentDocumentContent(value: any): void;
 declare function setSimpleEditorValue(value: any): void;
@@ -496,9 +601,20 @@ declare function readDocumentLineRange(startLineNumber: any, endLineNumber: any)
  * textarea) falls back to the whole-document write, which is history-aware on
  * its own surface. Both paths produce the text {@link replaceTextLineRange}
  * computes.
+ *
+ * Returns whether the document then holds that text: `false` for a range that
+ * is not addressable, and for a write no surface took — a host that refused
+ * it, a page with nothing to hold it. A caller keeps its form open on `false`,
+ * with what was typed, instead of closing it over an edit that went nowhere;
+ * the reader is told through {@link setRefusedDocumentWriteListener}.
  */
 declare function replaceDocumentLineRange(startLineNumber: any, endLineNumber: any, nextLines: any): boolean;
 declare function clearDocumentEditSnapshots(): void;
+/**
+ * A load is a step of the history too. Monaco and the textarea record the one
+ * they are given; as long as Monaco is not there, the pairs have to.
+ */
+declare function recordDocumentLoad(before: string, after: string): void;
 declare function canUndoDocumentEdit(): boolean;
 declare function canRedoDocumentEdit(): boolean;
 /**
@@ -508,7 +624,42 @@ declare function canRedoDocumentEdit(): boolean;
 declare function undoDocumentEdit(): boolean;
 /** The {@link undoDocumentEdit} counterpart. */
 declare function redoDocumentEdit(): boolean;
-declare function markDirty(nextDirty: any): void;
+/**
+ * Create the Monaco editor over a document that may already have been edited
+ * from the preview while Monaco was loading.
+ *
+ * Those edits are the document's history so far, one snapshot pair each, and
+ * from here on Monaco's model is the history ({@link getHistoryMonacoModel})
+ * and the pairs are no longer consulted. Handing Monaco the current text would
+ * therefore make every one of them impossible to take back. So the editor is
+ * created on the text the chain started from and each pair is replayed as one
+ * edit between two undo stops — the way a booted editor would have received
+ * it. Steps the reader had already undone are replayed and undone again, so
+ * Redo still has them.
+ *
+ * `createEditor(text)` returns the editor created with that text. It always
+ * ends up holding `currentText` (as Monaco spells it: its own line ending, no
+ * byte order mark); a history that cannot be reproduced as edits is dropped
+ * rather than risk the text. Call it before any change listener is attached:
+ * none of this is a change to the document.
+ */
+declare function createEditorWithDocumentHistory(createEditor: any, currentText: any): any;
+/**
+ * A clean document can be `unsaved` too: a draft that boot restored, a song
+ * from a link. It has something to save, but nothing to go back to, and nothing
+ * to ask about on leaving.
+ */
+declare function markDirty(nextDirty: any, { unsaved }?: {
+    unsaved?: any;
+}): void;
+/** What of the document is saved, for {@link restoreSavedState}. */
+declare function readSavedState(): {
+    dirty: boolean;
+    unsaved: boolean;
+    lastSavedContent: string;
+    lastSavedUnsaved: boolean;
+};
+declare function restoreSavedState({ dirty, unsaved, ...baseline }: ReturnType<typeof readSavedState>): void;
 declare function setDropActive(active: any): void;
 declare const constants: {
     LANGUAGE_ID: string;
@@ -568,11 +719,17 @@ declare const grammar: {
         Tempo: RegExp;
         Year: RegExp;
         Version: RegExp;
+        Capo: RegExp;
+        CCLI: RegExp;
+        Duration: RegExp;
     };
     CONFIG_PATTERN_FIELD_MESSAGES: {
         Tempo: string;
         Year: string;
         Version: string;
+        Capo: string;
+        CCLI: string;
+        Duration: string;
     };
     CHORD_KEY_GROUPS: {
         name: any;
@@ -600,5 +757,5 @@ declare const helpers: {
     supportsClipboardCopy: typeof supportsClipboardCopy;
     supportsClipboardPaste: typeof supportsClipboardPaste;
 };
-export { CHORD_ANNOTATION_RE, CHORD_KEY_GROUPS, CHORD_SYMBOL_RE, CHORD_SYMBOL_SOURCE, collapseSpaceLikeText, CONFIG_ENUM_FIELD_VALUES, CONFIG_FIELD_ALIASES, CONFIG_FIELD_NAMES, CONFIG_FIELD_MATCH_NAMES, CONFIG_HEADER_RE, CONFIG_KEY_VALUES, CONFIG_LOCALE_SEPARATOR, CONFIG_LOCALE_VALUES, CONFIG_MULTILINE_FIELD_NAMES, CONFIG_PATTERN_FIELD_MESSAGES, CONFIG_PATTERN_FIELD_VALUES, CONFIG_REQUIRED_FIELD_NAMES, BS_DARK_LANGUAGE_THEME, BS_LANGUAGE_THEME, DARK_LANGUAGE_THEME, MONACO_THEME_BY_APP_THEME, DEFAULT_CONTENT, DEFAULT_EDITOR_MODE, DEFAULT_PANEL_VISIBILITY, DEFAULT_THEME, DRAFT_STORAGE_KEY, FORM_SECTION_NAMES, FREE_TEXT_HEADER_RE, FREE_TEXT_SECTION_NAMES, getLeadingSpaceLikeLength, hasScriptBaseLetter, INSTRUMENTAL_DIRECTIVE_RE, INSTRUMENTAL_HEADER_RE, INSTRUMENTAL_SECTION_NAMES, INTRO_DIRECTIVE_RE, INTRO_OR_CUE_DIRECTIVE_RE, INTRO_HEADER_RE, isSpaceLikeCharacter, isValidStrummingPatternValue, LANGUAGE_ID, LANGUAGE_THEME, LEGACY_THEME_STORAGE_KEY, LYRIC_HEADER_RE, LYRIC_SECTION_NAMES, MARKER_OWNER, MONACO_WORD_PATTERN, MONACO_WORD_SEPARATORS, NUMBERED_SECTION_NAMES, normalizeWordSeparators, normalizeStrummingPatternValue, REPEAT_SUFFIX_RE, THEME_STORAGE_KEY, VALIDATION_DELAY_MS, ZERO_WIDTH_SPACE, canRedoDocumentEdit, canUndoDocumentEdit, clearDocumentEditSnapshots, constants, escapeRegex, findCanonicalConfigLocale, redoDocumentEdit, undoDocumentEdit, getCurrentValue, grammar, hasChordProgressionText, hasExternalDocumentSurface, helpers, hideKeptDraftToast, hideUnsavedChangesToast, isSupportedConfigLocale, markDirty, normalizeConfigFieldName, parseConfigListEntries, refreshElementRefs, refs, registerUnloadAttempt, readDocumentLineRange, replaceDocumentLineRange, replaceDocumentText, replaceTextLineRange, resetUnloadAttempts, runtime, shouldAllowInvisibleWordSeparators, showKeptDraftToast, showUnsavedChangesToast, startEditorActivity, setCurrentDocumentContent, setDropActive, setErrorCount, setExternalDocumentSurface, setSimpleEditorValue, setSharedDocumentDate, setStatus, state, supportsClipboardCopy, supportsClipboardPaste, syncEditorActivityState, syncEditorDirtyState, trimSpaceLikeEnd, trimSpaceLikeStart, trimSpaceLikeText, updateStatus, };
+export { CHORD_ANNOTATION_RE, CHORD_KEY_GROUPS, CHORD_SYMBOL_RE, CHORD_SYMBOL_SOURCE, collapseSpaceLikeText, CONFIG_ENUM_FIELD_VALUES, CONFIG_FIELD_ALIASES, CONFIG_FIELD_NAMES, CONFIG_FIELD_MATCH_NAMES, CONFIG_HEADER_RE, CONFIG_KEY_VALUES, CONFIG_LOCALE_SEPARATOR, CONFIG_LOCALE_VALUES, CONFIG_MULTILINE_FIELD_NAMES, CONFIG_PATTERN_FIELD_MESSAGES, CONFIG_PATTERN_FIELD_VALUES, CONFIG_REQUIRED_FIELD_NAMES, BS_DARK_LANGUAGE_THEME, BS_LANGUAGE_THEME, DARK_LANGUAGE_THEME, MONACO_THEME_BY_APP_THEME, DEFAULT_CONTENT, DEFAULT_EDITOR_MODE, DEFAULT_PANEL_VISIBILITY, DEFAULT_THEME, DRAFT_STORAGE_KEY, FORM_SECTION_NAMES, FREE_TEXT_HEADER_RE, FREE_TEXT_SECTION_NAMES, getLeadingSpaceLikeLength, hasScriptBaseLetter, INSTRUMENTAL_DIRECTIVE_RE, INSTRUMENTAL_HEADER_RE, INSTRUMENTAL_SECTION_NAMES, INTRO_DIRECTIVE_RE, INTRO_OR_CUE_DIRECTIVE_RE, INTRO_HEADER_RE, isSpaceLikeCharacter, isValidStrummingPatternValue, LANGUAGE_ID, LANGUAGE_THEME, LEGACY_THEME_STORAGE_KEY, LYRIC_HEADER_RE, LYRIC_SECTION_NAMES, MARKER_OWNER, MONACO_WORD_PATTERN, MONACO_WORD_SEPARATORS, NUMBERED_SECTION_NAMES, normalizeWordSeparators, normalizeStrummingPatternValue, REPEAT_SUFFIX_RE, THEME_STORAGE_KEY, VALIDATION_DELAY_MS, ZERO_WIDTH_SPACE, canRedoDocumentEdit, canUndoDocumentEdit, clearDocumentEditSnapshots, constants, createEditorWithDocumentHistory, formatDateTime, escapeRegex, findCanonicalConfigLocale, recordDocumentLoad, redoDocumentEdit, undoDocumentEdit, getCurrentValue, grammar, hasChordProgressionText, hasExternalDocumentSurface, hasWritableDocumentSurface, helpers, hidePageNotice, hideUnsavedChangesToast, isSupportedConfigLocale, markDirty, normalizeConfigFieldName, parseConfigListEntries, refreshElementRefs, refs, registerUnloadAttempt, readDocumentLineRange, readSavedState, replaceDocumentLineRange, replaceDocumentText, replaceTextLineRange, resetUnloadAttempts, restoreSavedState, runtime, shouldAllowInvisibleWordSeparators, showPageNotice, DONE_SENTENCES, KEPT_SENTENCES, showUnsavedChangesToast, startEditorActivity, setCurrentDocumentContent, setDropActive, setErrorCount, setExternalDocumentSurface, setPreBootDocumentListener, setRefusedDocumentWriteListener, setSimpleEditorValue, setSharedDocumentDate, setStatus, state, supportsClipboardCopy, supportsClipboardPaste, syncEditorActivityState, commitDocumentDrafts, dropDocumentDrafts, hasDirtyDocumentDrafts, registerDocumentDraftSource, syncEditorDirtyState, trimSpaceLikeEnd, trimSpaceLikeStart, trimSpaceLikeText, updateStatus, };
 export type { ExternalDocumentSurface };

@@ -26,5 +26,5 @@ export type { OpenLyricPlayerPlaygroundOptions, OpenLyricPlayerTheme, } from '..
 export type { StrumInstrument, StrumInstrumentId, StrumSoundfont, StrumVoicing, } from '../../../src/plugins/OpenLyricPlayer/instruments.js';
 export type { StrumPattern, StrumPatternDefinition, StrumStep, } from '../../../src/plugins/OpenLyricPlayer/patterns.js';
 export type { ChordCard } from '../../../src/plugins/OpenLyricPlayer/chord-library.js';
-export type { ScorePlayer, ScorePlayerEventMap, ScorePlayerState, ScorePlayerStateEvent, ScorePlayerStepEvent, ScorePlayRequest, } from '../../../src/plugins/OpenLyricPlayer/ScorePlayer.js';
+export type { ScorePlayer, ScorePlayerEventMap, ScorePlayerState, ScorePlayerStateEvent, ScorePlayerStepEvent, ScorePlayRequest, ScoreRange, } from '../../../src/plugins/OpenLyricPlayer/ScorePlayer.js';
 export type { ScoreStep } from '../../../src/plugins/OpenLyricPlayer/score-timeline.js';

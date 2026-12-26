@@ -19,6 +19,7 @@ declare class OpenLyricEditorApplication {
         editorMode: string;
         currentDocumentContent: string;
         lastSavedContent: string;
+        lastSavedUnsaved: boolean;
         fileName: string;
         sharedDocumentDate: string;
         openLyricPluginAvailable: boolean;
@@ -43,6 +44,8 @@ declare class OpenLyricEditorApplication {
             en: boolean;
         };
         dirty: boolean;
+        unsaved: boolean;
+        savesToFile: boolean;
         dragDepth: number;
         errorCount: number;
         validationTimer: number;
@@ -64,13 +67,25 @@ declare class OpenLyricEditorApplication {
         transcriptLocales: any;
     } | null;
     /**
-     * The app's own faces plus every face registered plugins contribute. A face
-     * with no `@font-face` rule (the system fallbacks in a plugin's stack)
-     * resolves immediately with no matches, so probing the whole contributed
-     * list costs nothing and keeps the core free of any script's face name.
+     * Every face registered plugins contribute. A face with no `@font-face` rule
+     * (the system fallbacks in a plugin's stack) resolves immediately with no
+     * matches, so probing the whole contributed list costs nothing and keeps the
+     * core free of any script's face name.
      */
-    getInitialFontLoadSpecs(): any[];
+    getPluginFontLoadSpecs(): any[];
+    /**
+     * The faces of what the page shows first. The text panel's are among them
+     * only when it is open: on a phone it seldom is, and there the file would
+     * keep a slow connection from the song.
+     */
     waitForInitialFonts(): Promise<void>;
+    /** Waited for once; Monaco measures its letters as it is created. */
+    waitForTextPanelFonts(): any;
+    /** Until the faces are there, or as long as a missing one may hold us up. */
+    waitForFonts(specifications: readonly {
+        descriptor: string;
+        sampleText: string;
+    }[]): Promise<void>;
     getEditorMode(): string;
     listAllSpellErrorLines(): Set<any>;
     getSimpleEditor(): Element | null;
@@ -240,7 +255,7 @@ declare class OpenLyricEditorApplication {
     syncKeyboardPlugins(): void;
     syncTranscriptPlugins(): void;
     handlePluginRegistryChange(event: any): void;
-    handleEditorContentChange(contentChangeEvent?: null): void;
+    handleEditorContentChange(contentChangeEvent?: any): void;
     handleKeyboardTranscriptMonacoContentChange(contentChangeEvent: any): void;
     queueKeyboardTranscriptMonacoSegmentation(targets: any, locale: any): any;
     applyKeyboardTranscriptMonacoSegmentation(targets: any): Promise<void>;

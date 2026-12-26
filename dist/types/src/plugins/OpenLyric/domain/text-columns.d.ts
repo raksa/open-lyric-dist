@@ -12,6 +12,7 @@
  * plain-text import maps back with {@link getIndexAtTextColumn}, so a song
  * rendered to text and imported again keeps its chords on their syllables.
  */
+declare const KHMER_COENG = "\u17D2";
 /** The columns a text takes in a monospace chord-over-lyric layout. */
 declare function getTextColumnWidth(text: string): number;
 /**
@@ -21,4 +22,4 @@ declare function getTextColumnWidth(text: string): number;
  * length (the caller pads to reach the column).
  */
 declare function getIndexAtTextColumn(text: string, column: number): number;
-export { getIndexAtTextColumn, getTextColumnWidth };
+export { getIndexAtTextColumn, getTextColumnWidth, KHMER_COENG };

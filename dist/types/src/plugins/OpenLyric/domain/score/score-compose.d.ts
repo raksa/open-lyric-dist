@@ -1,5 +1,5 @@
 import type { ScoreDefaults } from './score-check.js';
-import type { ScoreLineOrigin } from './score-origin.js';
+import { type ScoreLineOrigin } from './score-origin.js';
 /**
  * Builds the tune an `ol:Score` body stands for: the body itself, plus what
  * the song's `Config` already says — key, time and tempo — and minus what

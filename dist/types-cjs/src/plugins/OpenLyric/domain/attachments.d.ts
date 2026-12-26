@@ -40,5 +40,11 @@ export declare function getOpenLyricAttachmentType(link: string): OpenLyricAttac
  * `validation.ts` that tells the writer about them, not this reader.
  */
 export declare function parseOpenLyricAttachmentLine(line: string): OpenLyricAttachment | null;
+/**
+ * The line for a link as somebody gives it, with or without a name for it: what
+ * {@link parseOpenLyricAttachmentLine} reads. A line that is written already
+ * stays as it is, and so does what is no link.
+ */
+export declare function createOpenLyricAttachmentLine(link: string, title?: string): string;
 /** Every attachment line of a Config, in the order they are written. */
 export declare function createOpenLyricAttachments(lines: readonly string[]): OpenLyricAttachment[];

@@ -104,6 +104,12 @@ export declare class OpenLyricPlayer {
      * chord has nothing to play or the soundfont fails to load.
      */
     playChord(chord: string, instrument?: StrumInstrumentId): Promise<boolean>;
+    /**
+     * Sounds notes once, together, on `instrument`, alongside whatever plays:
+     * a note as it is written or moved in the score editor. `midi` is MIDI note
+     * numbers; 60.5 is a quarter tone above 60. Resolves as {@link playChord} does, and `false` for no notes.
+     */
+    playNotes(midi: readonly number[], instrument?: StrumInstrumentId): Promise<boolean>;
     /** Swaps in an edited pattern mid-run; its next step plays the edit. */
     updatePattern(pattern: StrumPattern): void;
     /**

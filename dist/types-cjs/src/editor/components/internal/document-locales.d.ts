@@ -20,4 +20,9 @@ declare function getDocumentLocales(value: string): string[];
 declare function localesMatch(documentLocale: string, claimedLocale: string): boolean;
 /** True when the document declares any of the locales a plugin claims. */
 declare function documentDeclaresLocale(documentLocales: readonly string[], claimedLocales: readonly string[]): boolean;
-export { documentDeclaresLocale, getDocumentLocales, localesMatch };
+/**
+ * The languages the reader's browser puts before English, which the labels are
+ * written in: all there is to go by while a page has no words of its own.
+ */
+declare function getReaderLocales(): string[];
+export { documentDeclaresLocale, getDocumentLocales, getReaderLocales, localesMatch, };

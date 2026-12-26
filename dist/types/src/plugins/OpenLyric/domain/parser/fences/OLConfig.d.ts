@@ -24,7 +24,9 @@ declare class OLConfig extends OLFenceDefinition {
     renderPreviewAfterCard(context: any): string;
     /**
      * What the markdown preview shows for a document with nothing in it: one
-     * card with a single "Start a new song" control.
+     * card with "Type the words" and, for words that exist already, "Paste
+     * lyrics" (lyrics-pasting.ts). Whoever chose New Song is asked how, and not
+     * once more whether.
      *
      * `Config` owns it because the song it starts is, first of all, a `Config`
      * fence — the one part the language requires. Like "Add Lyric" it carries no
@@ -34,7 +36,7 @@ declare class OLConfig extends OLFenceDefinition {
      */
     renderPreviewEmptyDocument(context: any): string;
     /**
-     * The `Config` body "Start a new song" writes.
+     * The `Config` body "Type the words" writes.
      *
      * Only the required fields, each with a value — an empty single-line field
      * is itself a diagnostic ("<Field> must provide a value on the same line"),

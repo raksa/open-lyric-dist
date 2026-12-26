@@ -7,14 +7,13 @@
  * 'html' })` answer with the same thing `type: 'png-image'` draws. The PNG is
  * rasterized off an off-screen export surface staged inside a shadow root
  * (`export-stage.ts`), where the document's stylesheets have been replicated —
- * `html-to-image` then clones that surface with every computed style written
- * onto the clone, which is why the image looks right with no stylesheet
- * attached to it. An HTML getter that handed back the raw markup instead would
- * be describing the same song in a form that renders differently everywhere:
- * no export width, no `fontSize` / `theme` / `css` override, and nothing but
- * class names to carry the look. So the HTML getters serialize the SAME staged
- * node the rasterizer receives, through the same "inline what the browser
- * resolved" rule the raster is built on.
+ * and drawn from a copy of that surface with the resolved styles written onto
+ * it (`image-source.ts`), which is why the image looks right with no
+ * stylesheet attached to it. An HTML getter that handed back the raw markup
+ * instead would be describing the same song in a form that renders differently
+ * everywhere: no export width, no `fontSize` / `theme` / `css` override, and
+ * nothing but class names to carry the look. So the HTML getters serialize the
+ * SAME staged node the image is drawn from, copied by the same code.
  *
  * What is deliberately NOT inlined:
  *
@@ -44,7 +43,8 @@
  *   at computed-value time, so every value in the output is already resolved
  *   and nothing left in the markup reads a token. The page's whole `--*` theme
  *   set otherwise lands on the root, which is inherited-and-unused twice over;
- *   what an element declares itself is kept, since that IS the element.
+ *   what the root introduces is kept, and what an element has in its own
+ *   `style`, since that IS the element.
  *
  * So what survives is what the author CSS — the preview stylesheet, the plugin
  * sheets, and the export's own `fontSize` / `theme` / `css` overrides —
@@ -60,9 +60,23 @@
  * resolved, but a document that ships neither the faces nor the plugin
  * stylesheet that declares them renders the fallback face — pair the HTML with
  * the plugin's font stylesheet when that matters. Pseudo-element content
- * (`::before` / `::after`) is not reproduced either; the Open Lyric song view
- * draws none, though the editor chrome around it does.
+ * (`::before` / `::after`) is not reproduced either: an attribute cannot hold
+ * it, and the Open Lyric song view draws none, though the editor chrome around
+ * it does. An image needs it, so whoever makes one is told of each
+ * (`onPseudoElement`).
  */
+/** Elements that render nothing, so a resolved style on them is only noise. */
+export declare const NON_RENDERED_TAGS: ReadonlySet<string>;
+declare const PSEUDO_ELEMENTS: readonly ["::before", "::after"];
+interface InlineStyleOptions {
+    /**
+     * The copy goes where every HTML element starts from nothing (`all: unset`),
+     * so none has the defaults of its tag: a button is like a `<span>`.
+     */
+    isReset?: boolean;
+    /** Called for every pseudo-element drawn, with the copy of its element. */
+    onPseudoElement?: (clone: HTMLElement, pseudo: (typeof PSEUDO_ELEMENTS)[number], declarations: string) => void;
+}
 /**
  * `node`'s HTML with its resolved styles written inline through the whole
  * subtree — the string form of what a rasterizer would draw from `node`.
@@ -77,4 +91,5 @@ export declare function serializeNodeWithInlineStyles(node: HTMLElement): string
  * attribute survives the copy (`class`, `data-ol-part-name`, `data-ol-theme`,
  * …) — the inline styles are added to the markup, they do not replace it.
  */
-export declare function cloneWithInlineStyles(node: HTMLElement): HTMLElement;
+export declare function cloneWithInlineStyles(node: HTMLElement, options?: InlineStyleOptions): HTMLElement;
+export {};

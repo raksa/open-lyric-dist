@@ -49,6 +49,46 @@ interface FloatingMenuOptions {
     offsetPx?: number;
     marginPx?: number;
 }
+/** A box in viewport coordinates. */
+interface FloatingMenuRect {
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+}
+interface FloatingMenuPlacementInput {
+    /** The trigger's box. */
+    anchor: FloatingMenuRect;
+    /** The panel's natural size. */
+    width: number;
+    height: number;
+    /** The box the panel may use; the margin is kept inside it. */
+    bounds: FloatingMenuRect;
+    align?: FloatingMenuAlign;
+    /** The side tried first. Below unless told otherwise. */
+    side?: 'below' | 'above';
+    offsetPx?: number;
+    marginPx?: number;
+}
+interface FloatingMenuPlacement {
+    left: number;
+    top: number;
+    /** What the panel keeps of its height. */
+    height: number;
+    /** Set when the panel has to be capped, and scroll, to fit. */
+    maxHeight: number | null;
+    placedAbove: boolean;
+}
+/**
+ * Where a panel of a given size goes against its trigger: the arithmetic of
+ * {@link positionFloatingMenu}, with nothing of the DOM in it, so the Open
+ * Lyric preview's own popups (`preview/controller/edit-popups.ts`) place
+ * themselves by the same rule inside a box of their choosing.
+ *
+ * On the preferred side unless the other one holds more of the panel; capped
+ * to the room that side has; then clamped into `bounds`, a margin in.
+ */
+declare function computeFloatingMenuPlacement(input: FloatingMenuPlacementInput): FloatingMenuPlacement;
 /**
  * Whether the panel is actually floating right now.
  *
@@ -82,5 +122,15 @@ declare function openFloatingMenu(menu: Element | null | undefined, anchor: Elem
 declare function closeFloatingMenu(menu: Element | null | undefined, options?: {
     keepPosition?: boolean;
 }): void;
-export { FLOATING_MENU_MARGIN_PX, FLOATING_MENU_OFFSET_PX, clearFloatingMenuPosition, closeFloatingMenu, isFloatingMenu, openFloatingMenu, positionFloatingMenu, repositionOpenFloatingMenus, };
-export type { FloatingMenuAlign, FloatingMenuOptions };
+/**
+ * For the `focusout` of the `wrapper` that holds a menu and its trigger: close
+ * the menu once the focus has moved on to something else.
+ *
+ * Nowhere is not something else. Safari gives a pressed button no focus, so
+ * pressing an entry of the menu only takes the focus off whatever had it, and a
+ * menu that closed for that would be gone before the click. A press outside
+ * closes the menus by itself.
+ */
+declare function closeMenuWhenFocusMovesOn(event: FocusEvent, wrapper: Element | null | undefined, close: () => void): void;
+export { FLOATING_MENU_MARGIN_PX, FLOATING_MENU_OFFSET_PX, clearFloatingMenuPosition, closeFloatingMenu, closeMenuWhenFocusMovesOn, computeFloatingMenuPlacement, isFloatingMenu, openFloatingMenu, positionFloatingMenu, repositionOpenFloatingMenus, };
+export type { FloatingMenuAlign, FloatingMenuOptions, FloatingMenuPlacement, FloatingMenuPlacementInput, FloatingMenuRect, };

@@ -292,6 +292,12 @@ apply to the export surface alone, leaving the live preview untouched. A blank
 line between stanzas renders as `.ol-preview-line.ol-preview-line--blank`, so
 such rules can tell it from a sung line.
 
+What draws a picture, builds a deck or packs a Word file is loaded when it is
+first used. When that fails, most often without a connection, the progress line
+reads _That did not work. Check the connection, then try again._ for six
+seconds, and the next try loads it again. The QR code of a share link and the
+list of examples are loaded again in the same way.
+
 ### Download as Presentation
 
 The preview's actions menu (the ⋮ button) offers **Download as Presentation**.
@@ -612,9 +618,9 @@ and the title slide's text as real text.
   does not.
 - **Pictures.** Where the browser can write WebP, each slide picture is
   stored as a WebP when that comes out smaller, which makes a deck of lyric
-  slides a fraction of the size. Safari cannot, so its pages keep PNGs. Text that shrinks to fit in the deck shrinks to fit here too. Each
-  slide plays its transition, as on the dialog's stage. _Random_ picks a
-  transition each time.
+  slides a fraction of the size. Safari cannot, so its pages keep PNGs. Text
+  that shrinks to fit in the deck shrinks to fit here too. Each slide plays its
+  transition, as on the dialog's stage. _Random_ picks a transition each time.
 
 The page opens on the **Slides** view: the slide, with ‹ › and Replay under
 it, a strip of every slide down the side, and the slide's speaker notes. Its
@@ -843,7 +849,8 @@ The dashboard's panels read it from the component the panel shows: set it on
 `dashboard.openLyric` for the lyric panel's Print and on
 `dashboard.openLyricMarkdownManager` for the Markdown panel's. Their page and
 `fileName` are named as the panel's other exports are (after the document's
-file name, else the song's title), and the lyric panel's leaves out the
+file name, or the song's title [while nobody has named the
+file](#a-new-song)), and the lyric panel's leaves out the
 controls a plugin added (`data-ol-plugin-ui`).
 
 The Markdown preview's **Go to Markdown Doc** is a plain link (`<a
@@ -905,73 +912,450 @@ named from the document's title as the image is. It has no options dialog:
   restricted font, or a file past 4 MB is only named, and a computer without
   it shows Word's own substitute. The app pages' Download as Docx does the
   same.
+- The file's properties (Word's File › Info) come from the song when the
+  document has an `ol:Config`: its Author is the `Artist`, or else the
+  `Lyricist` and `Composer`; its Tags are the `Keywords`. Without them the
+  Author is the app and the Tags are `markdown,docx,open-lyric`.
 
 `docx` is loaded on the first download, not before. While it works, the
-progress line reads _Building Docx_, then _Starting download_ or _Conversion
-failed_. An empty preview reads _Markdown preview is empty_ and downloads
+progress line reads _Building Docx_, then _Starting download_, or why it failed. An empty preview reads _Markdown preview is empty_ and downloads
 nothing. Actions added with `markdown.addExportAction({ kinds: ['docx'], … })`
 are menu items after it. The app pages keep their own Download as Docx, with
 its file-name field, and list the same actions after it (the file named as
 that field says).
 
+### Editing one line where it stands
+
+On a surface that also has an editor, clicking (or tapping) a line of a section
+turns that line into a field holding its words, with the cursor where you
+clicked; a tap of a finger means a word, and has the cursor behind it. **OK**,
+`Enter` after typing, or a click on anything else writes that
+one line back as one undo step; a click elsewhere also does what it was aimed at,
+so a word in the next line opens that line with the cursor in that word. `Escape` or
+**Cancel** puts the line back, and if you had changed it a message offers
+**Restore**. Until something is changed, _Tap a line to change or move it_ stands at
+the start of the panel's tool row (_Click a line …_ with a mouse). Emptying a line
+removes it, and a pasted text of several lines becomes several lines. A chord in the line is still a control of its own, and
+dragging over words still selects them. Words in an open field can be selected
+past its edge: it stays open.
+
+The chords of the line are not in the field, and a note under a line that has some
+says _The chords stay over their words._ Each one keeps the letter it stands on. Where words are
+replaced it goes by syllables, and where a word is taken out its chord goes on to
+the next one, unless that has its own. A chord can still be typed there, `[G]`:
+it is one from then on, and counts instead of the one that was at its place. What
+is not a chord is shown and can be mended (`[Chorus]`, `{c: softly}`, `(2x)`), and
+so is a line that has no words, only chords, and a comment. The pencil of a
+section opens its whole text, with every bracket.
+
+When the page is hidden, as by another app on a phone, the words of an open field
+are written and the field stays open. A field that was emptied is left as it is,
+so that its new words can be fetched.
+
+**Add a line** at the end of every card opens the same field for a new line.
+There `Enter` or **Next line** keeps the line and opens the next; `Enter` on an
+empty one stops.
+In a part that is played, such as an `Intro`, names of chords and nothing else,
+`G C D`, become a row of chords, `| G | C | D |`.
+
+Beside **OK**, **Cancel** and **Add chords** are the buttons for the line that is
+open:
+
+- **Sing twice** puts `(2x)` behind the words, and **Sing once** takes it away; for
+  a row of chords they are **Play twice** and **Play once**.
+- **↑ Move ↓** moves the line up and down in its section. It stays open, takes
+  along what has been typed in it, and each press is one undo step. The arrows stay
+  where they are pressed, and the other lines go past them. Over a phone's keyboard
+  only they and **OK** are left of the form meanwhile, so that the lines around it
+  are in sight; a tap on the words brings the other buttons back. The only line of a
+  section does not have it.
+- **Remove line** takes the line out. One that is gone, emptied or removed, can be
+  brought back with **Undo** in the message.
+- **⋯ More** (_split, join …_) opens a menu: **Split the line before “…”**, **Add a
+  line above**, **Add a line below** and, where there is one, **Join with the line
+  above**. A click beside it closes the menu alone, and the line stays open.
+
+**Split the line before “…”** makes two lines of the open one. It names the word that
+will begin the second: the one you tapped, or the one the cursor is in now. A chord
+goes with its word, and a row of chords is parted at a bar. Without anything to
+part the menu does not have it. With a mouse or a keyboard `Enter` does the same
+where the cursor has just been put, by a click or an arrow key; in front of the
+line or behind it, it opens an empty field there, and after typing it is for being
+done, as the phone's key always is. `Shift+Enter` breaks the line at the very
+cursor, inside a word too, and `Backspace` before the first letter joins the line
+with the one above; one that is held down stops there.
+
+From the keyboard each card is one Tab stop: the up and down arrows go from line
+to line, and `Enter` or `F2` opens the one that has focus. A double-click still
+goes to the line's place in the text panel while that panel is open. Sheet music
+and `ol:Config` have their own controls instead.
+
+A double-click anywhere on the page counts once: the second click does not press
+what has come under the pointer meanwhile, nor close what the first one opened, nor
+take back a tick.
+On a word it opens the field with that word selected, without the space or the
+invisible break behind it, so that typing replaces the word alone. Buttons that
+are pressed again and again, such as **+**, **Faster** or **Move down**, count
+every press.
+
+On a phone, the field that is open is kept above the on-screen keyboard, and a line
+of the song has the lines before and after it in sight, too, where there is room for
+them. This is so for every form in the panel, and the **OK** and **Cancel** of a tall one,
+such as a whole section's text, stay in view. Where the keyboard leaves room for
+little more than the field, a message stands over the panel's tool row. In a slim
+panel a line that takes two rows has the second one further in, so that it does
+not look like another line. In a script whose letters take
+several characters, such as Khmer, a tap puts the cursor before or after a
+letter, never into it. Where words are parted by a space without a width,
+`Backspace` right after it takes the letter before it along, so that every press
+takes away something that is seen; a space that was only just typed goes alone.
+
+On an Android phone, **Back** closes what is open, one thing at a time: a menu
+or popup, then the field that is open, whose text is written first, then the
+view the song is edited on. With nothing open it leaves the page, as always.
+This takes a browser with `CloseWatcher`, such as Chrome.
+
+### Editing the text around the cards
+
+The Markdown between the sections — a heading, an introduction, a note — is
+edited in place too. Click it, or the pencil after it, and a field opens with
+its words, without the Markdown marks. What the text is (text, a heading in
+three sizes, a bulleted or numbered list, a quote) is a choice under the field,
+_Kind of text:_, and **B** and _I_ (`Ctrl/Cmd+B`, `Ctrl/Cmd+I`) make the selected words, or the
+word the cursor is in, bold or italic. `Enter` starts a new line, or saves a
+heading; `Ctrl/Cmd+Enter` or **OK** writes the text as one undo step; **Delete**
+takes it out, with **Undo** in the message. A table, a block of code and a list
+inside a list open as they are written, marks and all.
+
+These texts stand on this page only: the song in the lyric preview does not have
+them. Where both previews are on the page, the form has a choice for it under the
+field, **On the finished song**. **Here**, between two parts that are sung, makes an
+`ol:Note` of the words, which is a step of the song order; **Under the title** adds
+them to the `Description`; **Below the song** makes an `ol:Note` that no step names;
+and **Not shown** leaves them on this page. **OK** then writes them there instead of
+here, without the Markdown marks, as one undo step. A new text begins with what
+goes with its place: above the first part it goes under the title, after the last
+one below the song, and between two parts it is shown there. A heading, or Markdown
+that is typed (a quote, a table, a link), stays on this page. Whoever has chosen
+**Not shown** has it with the next text again. When a text stays on this page and
+nobody chose that, the message says, once a visit, that the finished song does not
+show it, and has a button that puts it there, such as **Show it under the title**. A
+heading that says the song's title is not asked, since the song shows its title.
+
+A heading above the song often says the song's title once more. While it says the
+same as `Title`, the two are one: a new title typed into the heading is written to
+`Title` as well, and the other way round, as one undo step. A message says so,
+with **Undo**.
+
+**Add text** opens the same field for a text the song does not have yet. It
+stands above the first card (or after the text that opens the document) and beside
+each **Add Lyric**. `Enter` in a new heading goes on to a text under it.
+
+Between any two cards is **Add here**, which shows while the pointer is over the gap,
+and always on a touch screen. It asks what to add there: the next verse, a chorus or a
+bridge if the song has none, **Other part…**, which opens
+[the form for a part](#adding-renaming-and-removing-a-section-from-the-preview) with
+that place, or **Text or remark…**, which opens the field for a text. What is chosen
+goes to that place on the page and in the song order.
+
+### Plain words beside those of the notation
+
+For readers who have never seen a song's text, the Markdown preview says in small
+print what `Config` (_about the song_) and `Structure` (_song order_) are, what
+is found behind **Add Config** (details that the song does not have yet, such as
+_Tempo, who wrote it, recording …_), **Add Lyric** (_Verse, Chorus …_) and **Add text**
+(_Remark, Heading …_), and, where there is
+room, what the tag beside a card's name is for (_rename_). The list of **Add
+Config** has such words for every detail whose name tells little, as `Lyricist`,
+_who wrote the words_, and the list of section types for the parts that only
+musicians have a word for, as `Vamp (a few chords, over and over)`. They are part
+of the controls: no export has them, and neither has a read-only embed.
+
+### What you type is kept
+
+An open field survives a redraw of the panel, with its text and cursor. Opening
+another field or section writes the one you leave. **Save**, **Download**,
+**Share**, exporting, printing, hiding the page and leaving it all write what is
+still in an open field first. If the section you were typing in has gone in the
+meantime, a message offers the text for copying. A line holding only ` ``` ` is
+refused, because it would end the section; so is a text around the cards that
+opens a ` ``` ` block without closing it, which would swallow the sections under
+it. Its field turns red and comes back into sight with the cursor in it, whatever
+button asked for it, and **Save** or an export waits until it is put right. While
+such a text, or lyrics pasted into an empty page, are in no document yet, leaving
+the page asks first.
+
 ### Editing a section from the rendered card
 
 On a surface that also has an editor — `OpenLyricDashboard`, or the full
 three-panel shell — every rendered section card carries an edit pencil at the
-right end of its header. Clicking it replaces that card's body with a textarea
-holding the section's own Open Lyric source lines; **Save** writes them back
-into the document (one line per lyric line, added and removed lines included)
-and the panels re-render from the new text, **Cancel** or `Escape` discards, and
-`Ctrl`/`Cmd`+`Enter` saves — plain `Enter` inserts a lyric line. One save is one
-undo step. `ol:Config` has no pencil: its fields are edited through their own
-controls.
+right end of its header. Clicking it replaces that card's body with a split
+editor: on the left a textarea holding the section's own Open Lyric source
+lines, on the right a live preview of that text, rendered as the card will
+render it once saved and updated as you type (sheet music redraws after a short
+pause). Above it stands _How it will look_. On a narrow panel it sits under the
+textarea, and is left out as long as it would only repeat the words, that is, until
+there is a chord or a mark in them. **OK** writes
+the textarea back into the document (one line per lyric line, added and removed
+lines included) and the panels re-render from the new text, **Cancel** or
+`Escape` discards, and `Ctrl`/`Cmd`+`Enter` saves — plain `Enter` inserts a
+lyric line. One save is one undo step. `ol:Config` has no pencil: its fields are
+edited through their own controls.
+
+A line under the textarea says that each line there is one line of the song, and,
+as soon as there is a chord, that `[G]` stands right before its syllable.
 
 Under the textarea, **Insert chord** opens a chord panel so a chord never has to
-be typed by hand: the chords the song already uses, the seven chords of the
-`Config` `Key`, and a builder (root note, chord type — major, `m`, `7`, `m7`,
-`maj7`, `sus2`, `sus4`, `add9`, `6`, `dim`, `aug` — and an optional bass note).
+be typed by hand: the chords the song already uses, the eight that go with the
+`Config` `Key` (ten common ones without a `Key`), and a builder (root note, chord
+type — major, `m`, `7`, `m7`, `maj7`, `sus2`, `sus4`, `add9`, `6`, `dim`, `aug` —
+and an optional bass note).
 A tap puts the chord at the textarea's cursor in the notation the section
 needs: `[G]` before the syllable in a lyric section, a bare space-separated `G`
 in `Instrumental`/`Interlude`, per line in `Intro`/`Outro`/`Turnaround`
 (bare on a line that already reads as a progression), and `"G"` before the note
 in a `Score`. With the cursor on an
 existing chord, the tap replaces that chord instead of adding a second one. The
-chord goes into the textarea only — the document changes on **Save**, and
+chord goes into the textarea only — the document changes on **OK**, and
 **Cancel** discards it with the rest of the edit. `Escape` closes the chord panel
 first, then the editor.
 
+### Editing a score as sheet music
+
+On the same surfaces, with an `OpenLyricPluginScore` attached to the Markdown
+preview, a `Score` card has a second button left of its pencil: **Edit Score 1
+as sheet music**. It opens the score editor in a popup over the preview, where
+the notes are written on the staves. **Apply** writes the score back into its
+`ol:Score` fence as one undo step; **Cancel** leaves the document alone.
+Without the plugin there is no such button, and the pencil edits the notation
+as text. [`how-to_open-lyric-score.md`](./how-to_open-lyric-score.md) describes
+the editor.
+
+### Adding chords by tapping
+
+On the same surfaces, **♪ Add chords** at the end of a section card opens a
+palette along the bottom of the preview. Tap a word of any line and it is
+marked; tap a chord and it is written over that word. No word is marked before
+you tap one: a chord that is tapped first waits, and is written over the word you
+tap next. The palette stays open for the next one, and each chord is one undo
+step.
+
+- **Where it goes** — in front of the tapped word, or of the tapped syllable in
+  a language whose plugin has a
+  [`syllablePattern`](#what-a-language-plugin-changes-in-a-preview). A tap in the
+  empty row above a word means that word, and one behind the last word the end of
+  the line. **←** _Word_ **→** goes to the syllable before or after, also inside a
+  word that a tap takes as a whole, and takes a chord that is there along.
+- **Which chords** — the eight that songs in the `Config` `Key` are mostly
+  played with, then the others the song uses. In `G` they are `G`, `Am`, `Bm`,
+  `C`, `D`, `D7`, `Em` and `D/F#`; in `Am`, `Am`, `C`, `Dm`, `Em`, `E`, `E7`, `F`
+  and `G`. A song without a `Key` is offered ten common ones: `C`, `D`, `E`, `F`,
+  `G`, `A`, `Am`, `Bm`, `Dm` and `Em`, and **Choose key** beside them writes the
+  `Key` into the `Config`. **Other chords** opens the root / type / bass builder.
+- **A chord that is there** — a tap on it, or on its word, takes it. Another
+  chord then replaces it, and **Remove chord** takes it out.
+- **The next verse** — a section without a chord, when another of its kind has
+  some, offers **Use the chords of Verse 1**. They go line by line on the same
+  syllables, with their bars, as one undo step. It is the first one with as many
+  sung lines that gives them; a `Final-Chorus` takes them from the `Chorus`.
+  Syllables are read from the spelling, and a line that is longer or shorter is
+  counted from its nearer end (phrase by phrase in a language that has spaces
+  only between phrases), so a chord may stand one syllable off: look them over.
+  Words are never changed.
+- **A row of chords** — in `Intro`, `Outro`, `Turnaround`, `Instrumental` and
+  `Interlude` each tap adds a chord at the end of the row: `| G | C | D |`. A new
+  section of these opens with the palette.
+- **From the keyboard** — left and right go from one place a tap picks to the
+  next, up and down from line to line. `Escape` closes the palette, as **OK**
+  does, and so does any other control in the preview.
+
+The field a line is edited in has **♪ Add chords** as well: it writes the line
+and opens the palette on the word the cursor is in. **Edit words** in the palette
+goes the other way. A `Note` and a `Score` have no palette.
+
+On a low page, such as a phone held sideways, the palette is one row, and the top
+bar of the dashboard is hidden until **OK**. On a page narrower than 320 px,
+which is a phone with enlarged text, the palette has no **Edit words** (a tap on
+the line after **OK** does the same), and while a song is edited the top bar
+has only its menu, **Save** and **Done**.
+
+### Problems on the cards
+
+On the same surfaces, the markdown preview shows what the checker finds where it
+is: a row under the line or the song detail, with one sentence and the buttons
+that put it right.
+
+| The row says                                             | Its buttons                     |
+| -------------------------------------------------------- | ------------------------------- |
+| “Gxyz” is not a chord.                                   | Change to G · Edit              |
+| A chord in this line has no closing bracket ].           | Add it · Edit                   |
+| The song order has Verse 3, but there is no Verse 3 yet. | Add Verse 3 · Remove it         |
+| “H” is not a key.                                        | Choose (opens the list of keys) |
+| Another section is named Chorus too.                     | Rename · Delete                 |
+| “Strophe” is not the name of a section.                  | Choose a name                   |
+| Verse 1 has no end mark.                                 | Add it                          |
+
+- **At the top** — a line says how many there are. **Show** goes to the first
+  and, pressed again, to the next; **Fix 3 at once** writes every correction the
+  checker itself can make, as one undo step. It never replaces words of the
+  song: `[Chorus]` typed as a chord is left to **Edit**.
+- **On a folded card** — a mark on its title.
+- **While the song is typed in the text panel** — the rows wait for a pause. A
+  detail that was only just added is not called empty until the next change.
+- **On a `Score`** — the first three, above the music, in the checker's words.
+- **A section that `Structure` leaves out** — says that it is not in the song
+  order, so not in the finished song, and **Add it** puts it where it belongs. It is no
+  mistake: the row is grey and not counted. `Note` and `Score` have none.
+- **A section with a name of its own** (`ol:Strophe`) — has the card, the pencil
+  and the bin of any other. It cannot be part of `Structure` until it is named.
+- **A section left open** — is the only thing shown until it has its end, since
+  everything after it is read as part of it.
+
+A page of text without any `ol:` section has no rows, and no export (image,
+print, Word) ever has them.
+
+### Changing a chord by clicking it
+
+On the same surfaces, a chord in the markdown preview is itself a control.
+Clicking one opens a popover above or below its line, which stays in sight: where
+neither side has the room, the song is scrolled. In the popover are:
+
+- **the chords to change it to** — those of the `Config` `Key`, then the others
+  the song uses, as in the palette of **♪ Add chords**. **Other chords** opens
+  the root / type / bass builder, started from the chord being changed (so `G` →
+  `Gm7` is a tap on `m7` and one on **Change to Gm7**). The chord keeps the
+  notation it was written in: `[G]` in a lyric line, a bare `G` in a progression
+  line.
+- **←** _Move_ **→** — for a chord over words, move it one syllable back or on; a
+  bar that leads it goes along. The popover stays where it is, so a few presses
+  on the same button move the chord a few syllables. It does not pass another
+  chord.
+- **Add leading bar** / **Remove leading bar** — for a bracketed chord, puts a
+  `|` directly in front of it (`[G]` → `|[G]`) or takes away the bars that lead
+  it (`|[G]`, `||[G]` and `| [G]` all become `[G]`). Small print under the button
+  says what it does, _a new bar starts here_. The popover stays open on
+  the chord afterwards. A progression line's bars are its own notation, so a
+  bare chord has no such button.
+- **Remove chord** — takes the chord out and leaves the lyric (and any bar that
+  led it) in place.
+
+Where the change goes depends on where the chord was clicked:
+
+- **In a section card** — straight into the document, as one undo step per
+  change. No editor has to be opened. While a section editor, a rename form or a
+  `Config` text field is open in the preview, the cards' chords go back to
+  showing their chord diagram on a click, so an unsaved draft is never lost to
+  the re-render.
+- **In the live preview of an open section editor** — into that editor's
+  textarea, so it is saved or cancelled with the rest of the edit.
+
+The **×**, `Escape`, a second click on the chord, or a click anywhere else closes
+the popover. A mouse that rests on a chord for half a second still shows its
+diagram, unless a list, the popover or the palette is open: the chords are on the
+way to what is clicked, and a diagram covers the lines below its chord. Chords in
+the lyric preview, and on a read-only embed, are not editable: there the diagram
+shows at once, and on a click. In a dashboard with **Edit song** (see
+[From reading to editing](#from-reading-to-editing)), the diagram in the lyric
+preview has a **Change** button: it opens the Markdown preview with this popover on
+the same chord, or, from the key under the title, with the list of keys. Sheet
+music draws its chord symbols on the staves, so those are changed in the notation,
+or in the score editor.
+
 A read-only embed — a bare `OpenLyricMarkdownManager` with no editor behind it —
-renders the same cards without the pencils, and they never appear in a printout
-or an exported image.
+renders the same cards without the pencils and without the score editor's
+button, and they never appear in a printout or an exported image.
 
 ### Starting a song from a blank preview
 
 When the document is empty (or only blank lines), the markdown preview shows a
-card with a **Start a new song** button instead of nothing. Pressing it writes
-the smallest song the notation accepts — an `ol:Config` fence with only the
-two required fields (`Title` filled with a placeholder, `Structure: V1`)
-followed by an empty `ol:Verse 1` — and opens the **Title** field's editor with the
-placeholder selected, so typing replaces it. The starter validates with no
-diagnostics, the write is one undo step, and nothing is written if the
+card instead of nothing, **New song**, which asks how the words get there: **Type
+the words** or **Paste lyrics**.
+
+**Type the words** writes the smallest song the notation accepts — an
+`ol:Config` fence with only the two required fields (`Title` filled with a
+placeholder, `Structure: V1`) followed by an empty `ol:Verse 1` — and opens the
+**Title** field's editor with the placeholder selected, so typing replaces it.
+Saving the title goes on to the first line of the verse, and where the preview
+stands in the song's place, as on a phone, the `Config` card is folded with it, so
+that the verse is in sight. The starter validates
+with no diagnostics, the write is one undo step, and nothing is written if the
 document stopped being blank in the meantime. Optional fields are added
 afterwards from the Config card.
 
+**Paste lyrics** is for words that exist already. It opens a field that takes
+them as they are, and **Make the song** writes the song they are, as one undo
+step:
+
+| In the pasted text                                                             | In the song                                                                                  |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| A line by itself at the top                                                    | `Title`; without one, the Title editor opens                                                 |
+| `Verse 1`, `[Chorus]`, `(Bridge x2)`, `Pre-Chorus:`, `## Outro`, `Ending`      | That section, and its place in `Structure`                                                   |
+| `Chorus` with nothing under it, or the same words again                        | Only another step of `Structure`                                                             |
+| `Chorus` with other words                                                      | `Chorus 2`                                                                                   |
+| `1.` or `1` above or before a stanza, as in a hymnal                           | `Verse 1`; what stands between them without a number is the `Chorus`                         |
+| `Strophe 1`, `Strophe 2`: any other word that counts up above the stanzas      | `Verse 1`, `Verse 2`                                                                         |
+| No names at all                                                                | An empty line starts a new verse; a part that comes back with the same words is the `Chorus` |
+| A row of chords above a line, or `[G]` in it                                   | `[G]` before the letter it stands over; a bar line in an `Intro`, `Instrumental` …           |
+| `x2`, `(2x)` at the end of a line, or on a line of its own                     | `(2x)` on that line, or the section twice in `Structure`                                     |
+| `Key: G`, `Capo 2`, `Key - G \| Tempo - 72 \| Time - 4/4`, `Words by …`, `© …` | Their fields in `Config`                                                                     |
+| ChordPro (`{title: …}`, `{soc}`, `{comment: Bridge}`)                          | The same                                                                                     |
+
+What it cannot place, such as the licence text under a SongSelect sheet, goes
+below the song as text, so nothing that was pasted is lost. When the song has its
+title, the `Config` card is folded afterwards, so that the words are in sight. The
+field keeps the
+words: **Undo** and **Paste lyrics** again brings them back to be changed. An
+attached language plugin whose labels are in the script of the words adds its
+locale to `Locales`, and the names it has for sections and fields are
+understood too. **Parse from Raw Text** in the page's menu reads the same.
+
+A page that has text but no `ol:` section shows the same card below its text.
+Both buttons then write the song under the text, and a heading above it is the
+`Title` when the song has none of its own. When the text has two lines or more
+to sing, a third button, **Make a song of this text**, turns the page itself
+into the song.
+
+In an `OpenLyricDashboard`, the card of an empty page also lists the songs that
+were left unsaved, newest first, under **Kept drafts** (see
+[Persistence](#persistence)). A tap opens one.
+
 The card is a control, not content: export and print treat a blank document as
-empty. A read-only embed — a bare `OpenLyricMarkdownManager` with no editor
+empty, and the status line counts no error for it. A read-only embed — a bare `OpenLyricMarkdownManager` with no editor
 behind it — renders a blank document as blank.
 
 ### Adding, renaming and removing a section from the preview
 
 Between the `ol:Config` card and the first section card sits an **Add Lyric**
-button. It opens a picker with two controls — the section type (every fence the
-notation defines: `Verse`, `Chorus`, `Bridge`, `Intro`, `Outro`, `Vamp`,
-`Instrumental`, `Final-Chorus`, …) and a number, which is hidden for the types
-that cannot be numbered. The number is pre-filled with the lowest one that type
-has no section for yet, and leaving it blank gives an unnumbered section
-(`ol:Chorus`). **Add section** writes an empty fence in after the last fence in
-the document and opens that new card's lyric editor, so the next thing you do is
-type. It does not touch `- Structure:` — use the **+** on the Structure row to
-put the new section into the running order. A `Score` has no place in that
+button. It lists what a song mostly gets next — the next verse, and a `Chorus`, a
+`Bridge` and an `Intro` as long as the song has none — each with the place where it
+will be sung, such as _It comes after Chorus_. One press adds it. **Other part…**
+opens a form with two controls — the section type (every fence the
+notation defines, the usual ones first: `Verse`, `Chorus`, `Pre-Chorus`,
+`Bridge`, `Intro`, `Outro`, then `Vamp`, `Instrumental`, `Final-Chorus`, …) and a
+number, which is hidden for the types
+that cannot be numbered. The first section of a type is offered without a number
+(`ol:Chorus`), except a verse (`ol:Verse 1`); later ones get the lowest that is
+free, where one without a number counts as the first (`ol:Chorus 2`). The button
+names what comes of it. A list, **Place**, has every place of the song order, such as
+_Between Verse 1 and Chorus_, and says where a part of that kind goes until another
+one is picked.
+
+Either way an empty fence is written where the part is sung (last, where the sections
+do not stand in the order they are sung), and the next thing you do is type: the new
+card opens with an empty line, and **Next line** or `Enter` goes on to one more. An
+`Intro` or another part that is played opens with the chords to tap instead, and a
+`Note` with the field for its whole text. The same edit puts the section into `- Structure:`: an `Intro` first, a
+verse after the verse before it and what answers that one, anything else before a
+closing `Outro`, else last. What answers a verse is the `Pre-Chorus`, `Chorus`,
+`Post-Chorus` or `Refrain` sung after it. It comes after the new verse, too:
+`V1C` becomes `V1CV2C`. A tick in the picker, **Chorus comes after it, too**, says so
+and can be taken out; the list of **Add Lyric** adds it without asking. A message
+says where the section went, such as _It comes between Chorus and Verse 2_, and
+offers **Undo**. **New verse or other part…**, last in the lists of the song order
+(see `Structure` below), opens the same form with that very place. A
+`Note` is left out of the order, and shown below the song, unless a place before the
+end is picked for it. An order that cannot be read is left as it is, and has no
+places to pick. A second **Add Lyric** button follows the last card. A `Score` has no place in the song
 order. It joins the `- Score Notation:` list instead, in the same edit, so that
 the lyric preview shows it; the first score of a song brings that field with
 it. A song that has scores but no such field hides them, and stays that way.
@@ -983,18 +1367,25 @@ fence's ` ```ol: ` line _and_ every `- Structure:` step that named the old
 part, repeat counts included, as a single edit and a single undo step; a name
 another section already has is refused in the picker before anything is written.
 `- Score Notation:` follows a renamed score the same way. A section that becomes
-a `Score` is taken out of the running order, and the picker says so first.
+a `Score` is taken out of the song order, and the picker says so first.
 
 Each card also carries a bin, last in the header. It asks before anything is
-written, and the question says what else goes: **"Delete Verse 1? It is used 2
-times in the running order — those steps will be removed too."** Confirming
-removes the fence _and_ every `- Structure:` step that named it, as a single
-edit and a single undo step; `Escape`, **Cancel** or a click outside dismisses
-it. If removing a step leaves the same part on both sides of the gap, the two
-merge and their repeat counts add up (`V1CV1` minus the `Chorus` becomes
-`V1x2`), because the notation spells a part sung twice as a repeat rather than
-as two tokens in a row. Emptying the running order entirely leaves
-`- Structure:` declared with no value, the same as clearing any other field.
+written, _Delete Verse 1?_, and says what else goes where one would not expect it:
+_It goes out of the song order, too (2 times)._ **Delete** removes the fence _and_
+every `- Structure:` step that named it, as a single edit and a single undo step.
+**Leave it out for now, keep it for later** takes out the steps alone, for a verse
+that is not sung this time. `Escape`, **Cancel** or a click outside
+dismisses the question.
+
+Where a step that goes leaves the same part on both sides of the gap, that part is
+sung once there: `V1CV2C` without `Verse 2` becomes `V1C`. The message says so,
+_Chorus is sung once, not twice in a row_, and has a button for the other answer,
+**Chorus twice**. Around a part without words, such as a `Solo`, both stay: the
+two merge and their repeat counts add up (`CSC` becomes `Cx2`), because the
+notation spells a part sung twice as a repeat rather than as two tokens in a row.
+The message then says how often the part comes in a row, and has **Only once**.
+Emptying the song order entirely leaves `- Structure:` with no value, as every
+song has that line.
 A deleted score also goes from `- Score Notation:`, and the question says so. The
 last one takes that line with it, since the field may not be empty.
 `ol:Config` has no bin — every song has exactly one.
@@ -1005,17 +1396,112 @@ exported image.
 
 ### Editing a `Config` field from the rendered card
 
+Folded, the card says what the song is called, its `Description`, `Key`, `Capo`,
+`Time` and `Tempo`, two more of its fields, and, behind _Song order_, that order in
+the colours of the
+finished song (`Verse 1 → Chorus ×2`), with **+ Add** at its end for one more. The two are `Attachments` (_Link:_ and the
+name of the only one, _Links (2):_ and the names of several, as far as a row takes
+them) and the field that was written last, else the
+first ones of the card. Each of them is changed right there: a click
+on the key, the time or the tempo opens its list, one on a part of the order the menu
+of that part, one on the only link its form, and **+ Tempo, who wrote it, recording …**
+the list of **Add Config**. Its words are three of the details that the song does not
+have yet; one that has a link gets _one more link_ among them. For a text such as the title, which has the tag and the
+word _rename_ that the names of sections have, the card opens with the field ready
+to type, the cursor at the word that was clicked, and folds again with **OK**. A
+click beside the words opens the card.
+**Edit song** folds it when it opens the preview (see
+[From reading to editing](#from-reading-to-editing)); in a preview beside the song
+or on its own it is open.
+
 The `ol:Config` card edits field by field rather than as a block. `Key`, `Time`,
 `Tempo`, `Locales`, `Structure`, `Score Notation` and `Attachments` each open
 their own picker,
 and the free-text fields — `Title`, `Subtitle`, `Description`, `Artist`,
-`Copyright`, `Theme`, `Genre`, `Style`, `Keywords`, `Year`, `Melody` and
-`Version` — are edited in place: click the value (or the pencil beside it, which is what a
+`Lyricist`, `Composer`, `Translator`, `Copyright`, `Publisher`, `CCLI`, `Capo`,
+`Duration`, `Theme`, `Genre`, `Style`, `Keywords`, `Scripture`, `Year`,
+`Melody`, `Album`, `Songbook` and `Version` — are edited in place: click the value (or the pencil beside it, which is what a
 keyboard reaches) and it becomes a
-text input holding that field's source value. **Save** or `Enter` writes the one
+text input holding that field's source value, with the cursor at the word that
+was clicked. **OK** or `Enter` writes the one
 source line back, **Cancel** or `Escape` discards, and one save is one undo
-step. Clearing the input leaves the field declared but empty (`- Artist:`), and
-an empty field shows an "Add <field>" prompt in its place.
+step. Clearing the input takes the field's line out of the song, and the message
+that says so has **Undo**; only `Title` keeps its line, as every song has one. A
+field that the text has without a value shows an "Add <field>" prompt in its
+place.
+
+**Add Config** lists the fields the song does not have yet, with `Key`, `Tempo`,
+`Time`, `Capo` and `Attachments` first; a song that has links can have _one more
+link_ there. The one that is chosen opens at once: a text field in
+the place the field will have, or a picker at the button. The song gets the line
+with the first value, as one undo step, so leaving without one changes nothing.
+`Strumming Patterns` has one bar of rests to begin with. Fields that take one
+form only show it while they are empty, such as "Such as 4:30" in `Duration`.
+
+`Key` says what key the song is in. When the song has chords or sheet music, a tick
+above the keys, **Change the chords, too**, is set: they move to the new key with it,
+as one undo step, and a message says so. Without the tick only that one line is
+written, for a key that was wrong. Trying several keys in a row counts from the
+first. From major to minor the chords stay as they are.
+
+`Tempo` opens a slider, from _40 slow_ to _fast 240_, with **−** and **+** beside the
+number of beats a minute, for a tempo that is one beat slower or faster. The number
+is a field: click it and type another one. Each change is in the song at
+once, and the box stays where it is; **OK** closes it.
+
+`Attachments` asks for a link and, in a field of its own that can stay empty, for a
+name to show instead of the address; the notation, `[Name](link)`, writes itself. `https://` is
+added to an address without it (`youtu.be/…`), and of a text that has a link in
+it, as apps share it, only the link is taken. The pencil beside a link opens the
+same form with what the link has, to change its address or its name. The address is
+selected, so that one that is pasted takes its place. **Add another link** in that
+form keeps what has been changed and asks for one more, and **Remove link** takes the
+link out, as an empty address with **OK** does. What is no link is not written: the
+form says so under the field, _This is not a link. A link starts with https://._, and
+stays open. For a link of the song that is none it says that as it opens.
+
+`Description` may have several lines, and so has its field: `Enter` starts a new
+line there, and **OK** or `Ctrl`/`Cmd`+`Enter` writes them all. Where the
+document has the words below the field's name, they stay there; empty lines are
+left out.
+
+The name of a strumming pattern is edited the same way, on the pattern's card; a
+pattern without one shows "Add a name". The name is the `// …` line above the
+pattern, and clearing the field takes that line out.
+
+A click on a step of a pattern sets its strum: down, then up, then none, which a
+pattern without any strum says under its steps. Under the steps stands how many
+beats the pattern has, with **−** and **+**: **+** adds a beat of rests at the
+end, or fills up a last beat that is short; **−** takes the last beat away, down
+to one, and offers **Undo** when a strum went with it. The numbers over the steps
+begin again in every bar of the song's `Time`, and **Add strumming pattern** adds
+one bar of it.
+
+`Structure` shows the song order as chips. A click on one opens its menu: go to
+the section, sing it one more or one less time, move it earlier or later, add a
+part before or after it, or remove it. What cannot be done with that part is not in
+it: one that is sung once has no **One time less**. The menu closes with the choice, so
+that the order it lay over is seen, and a message above the order says what became of
+it (_Verse 2 is now sung before Chorus_), with **Undo**. The sections in the document go along, in the
+same edit, so that the page reads as the song is sung. Where they stand in an order
+of their own, or a text stands between them, they stay where they are; the lyric
+preview follows the order either way. The lists of parts, here and behind the **+**
+between the chips, end with **New verse or other part…**, which adds a section and
+puts it at that place. Beside a chip stands how many times it is sung, between
+**−** and **+**, which change that directly; **−** on a part sung once removes it.
+**Remove from the song order** says beside it what it does: _only here_, for a part
+that is sung elsewhere, too, else _its words stay on this page_. So does the message:
+_Chorus removed here. It still comes elsewhere_, or _Bridge is no longer in the
+finished song. Its words stay on this page_. The card of such a part has a dashed
+frame and pale words, and a row that puts it back (see
+[Problems on the cards](#problems-on-the-cards)). Two equal parts that meet by a change are sung once or twice as
+after [a section that is deleted](#adding-renaming-and-removing-a-section-from-the-preview).
+In a read-only embed a chip is a link to its section.
+
+The **×** on an attachment, a strumming pattern or a language takes it out at
+once, and the last one takes the field with it; the message that says so has
+**Undo**. Of a link it says _Link to rehearsal.mp3 removed_, for the recording itself
+stays where it is.
 
 `Score Notation` shows the scores it lists as chips. A click on one goes to that
 score's card, its **×** takes it off the list, and **+** offers the song's other
@@ -1023,8 +1509,9 @@ scores.
 
 The value is always written after the `- Field:` prefix the document already
 has, so an in-place edit cannot rename a field or split it across lines; a
-pasted multi-line value is joined onto one line. Fields whose value spans more
-than one source line keep their read-only rendering.
+multi-line value pasted into any field but `Description` is joined onto one
+line. In `Description`, a line that would read as a field of its own
+(`- Artist: …`) gets a longer dash, and a line of only backticks is left out.
 
 Same availability rule as the section pencils: a read-only
 `OpenLyricMarkdownManager` embed shows neither the pencils nor the "Add" prompts,
@@ -1038,19 +1525,29 @@ a saved verse, a rename, a deletion or a Config change. They walk the
 document's own history: on the Monaco editor that is the same undo stack as the
 editor toolbar and `Ctrl`/`Cmd`+`Z` in the text panel, so one in-preview
 action is one step whichever button undoes it. Each button is disabled when
-there is nothing to undo or redo, and both stand down while an in-preview
-editor (a section textarea, a Config field, a rename picker) is open — undoing
-then would re-render the panel and lose the unsaved draft; save or cancel it
-first.
+there is nothing to undo or redo, and both stand down while a section's textarea
+holds changed text or a rename picker is open; save or cancel it first. Changed
+text in a one-line field is written first and then undone, so **Redo** still has
+it. A change that takes something away, adds a part or moves one is also
+confirmed by a message with an **Undo** button. It goes after some seconds; one that
+asks something, as with **Only once**, stays until you go on.
 
-With focus anywhere in the markdown panel outside a text field,
-`Ctrl`/`Cmd`+`Z` undoes and `Ctrl`/`Cmd`+`Shift`+`Z` (or `Ctrl`+`Y`)
-redoes. Inside a text field those keys keep undoing the typing in that field.
+What a step brought back or changed is scrolled into sight, if it is not there
+already, and tinted for a moment. Of a section that went away again, the two
+cards it stood between are shown. A folded card stays folded and is tinted as a
+whole. Screen readers are told which section it was in.
 
-On the simple textarea editor, and before Monaco has loaded, the history these
-buttons walk holds the in-preview edits only; typing directly in the textarea
-afterwards ends it, and the buttons will not replay an old step over text that
-has changed since.
+With focus anywhere in the markdown panel outside a text field, or on nothing at
+all, `Ctrl`/`Cmd`+`Z` undoes and `Ctrl`/`Cmd`+`Shift`+`Z` (or `Ctrl`+`Y`)
+redoes. Inside a text field those keys keep undoing the typing in that field; in
+an open line with nothing typed in it, `Ctrl`/`Cmd`+`Z` goes on with the song.
+
+As long as nobody has opened the text panel there is no Monaco (see
+[When Monaco is loaded](#when-monaco-is-loaded)), and the preview keeps the last
+hundred steps itself. Monaco takes them over when it comes. On the simple
+textarea editor the history these buttons walk holds the in-preview edits only;
+typing directly in the textarea afterwards ends it, and the buttons will not
+replay an old step over text that has changed since.
 
 The lyric panel has no Undo/Redo of its own, and a read-only
 `OpenLyricMarkdownManager` embed shows neither button.
@@ -1237,12 +1734,31 @@ defaults to the plugin's id). A song that declares no matching locale renders
 exactly as it would with nothing attached. Matching ignores case and works on
 subtag boundaries, so `- Locales: fr` matches a plugin keyed `fr-FR`.
 
-| `language` key | Effect on `OpenLyric` and `OpenLyricMarkdownManager`                                                                                                                                                                                          |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fontFamily`   | The stack the song renders in (`preview.resolvedFontFamily`). A host's own `preview.fontFamily` outranks it.                                                                                                                                  |
-| `fontFaces`    | Faces added to the settings popup's font picker. Not per document — listed whenever the plugin is attached.                                                                                                                                   |
-| `fontNames`    | `{ 'page-name': 'Real Name' }`: the name a face the plugin loads under a name of the page's own really goes by. An exported deck names the real one, since no computer has a font called `editor-…`. Applied whenever the plugin is attached. |
-| `labels`       | Translations for the fixed labels the preview prints around the song, keyed by the English label (`preview.resolvedLabels` is the result).                                                                                                    |
+| `language` key    | Effect on `OpenLyric` and `OpenLyricMarkdownManager`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fontFamily`      | The stack the song renders in (`preview.resolvedFontFamily`). A host's own `preview.fontFamily` outranks it.                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `fontFaces`       | Faces added to the settings popup's font picker. Not per document — listed whenever the plugin is attached.                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `fontNames`       | `{ 'page-name': 'Real Name' }`: the name a face the plugin loads under a name of the page's own really goes by. An exported deck names the real one, since no computer has a font called `editor-…`. Applied whenever the plugin is attached.                                                                                                                                                                                                                                                                                                       |
+| `labels`          | Translations for the fixed labels the preview prints around the song, keyed by the English label (`preview.resolvedLabels` is the result).                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `syllablePattern` | A `RegExp` that matches one syllable after another in a word of the language, and nothing in any other word. For **♪ Add chords**, and **Part into words** in the [score editor](./how-to_open-lyric-score.md) (`preview.syllablePatterns` lists them). Not per document — in use whenever the plugin is attached.                                                                                                                                                                                                                                  |
+| `search`          | `{ sameLetters?, words? }` (`OpenLyricSearchContributionSpec`), for searching the palettes of the [score editor](./how-to_open-lyric-score.md) in the language. `sameLetters` maps letters that are typed for others that look the same to those they count as, so that both spellings find the same; `words` maps words people search by to what that is in English, such as `{ accord: 'chord' }`. `preview.searchLanguage` is what all attached plugins bring, the first one winning. Not per document — in use whenever the plugin is attached. |
+
+`syllablePattern` is for languages that a tap should not take word by word: those
+written without spaces between the words, or with chords on the syllables inside
+long ones. A tap then marks the syllable under the finger, and the chords one
+verse takes from another are counted by it:
+
+```js
+language: {
+  // ka·pu·na: consonants and the vowels after them.
+  syllablePattern: /[hklmnpwʻ]*[aeiouāēīōū]+/giu,
+}
+```
+
+The word tells its language, not the song's `Locales`, so a pattern of Latin
+letters takes every word in them. Without a pattern a tap marks a whole word, and
+syllables are counted by the groups of vowels in Latin letters, letter by letter
+in Chinese, Japanese and Korean, and word by word in any other script.
 
 `labels` is one table for all of a preview's fixed text, keyed by the English
 the preview prints:
@@ -1269,9 +1785,11 @@ preview.addPlugin('fr-FR', {
 What it reaches:
 
 - **The song header**, in both previews: the `ol:Config` field names (`Title`,
-  `Subtitle`, `Description`, `Artist`, `Copyright`, `Locales`, `Key`, `Tempo`,
-  `Time`, `Theme`, `Structure`, `Score Notation`, `Genre`, `Style`, `Keywords`,
-  `Year`, `Melody`, `Version`, `Attachments`, `Strumming Patterns`) and
+  `Subtitle`, `Description`, `Artist`, `Lyricist`, `Composer`, `Translator`,
+  `Copyright`, `Publisher`, `CCLI`, `Locales`, `Key`, `Capo`, `Tempo`, `Time`,
+  `Duration`, `Theme`, `Structure`, `Score Notation`, `Genre`, `Style`,
+  `Keywords`, `Scripture`, `Year`, `Melody`, `Album`, `Songbook`, `Version`,
+  `Attachments`, `Strumming Patterns`) and
   `Untitled Song`. These
   are rendered translated, so `getValue({ type: 'html' | 'png-image' })`
   carries them too.
@@ -1288,7 +1806,8 @@ Rules of the table:
   over, so `Verse` also translates `Verse:`, and so is the step counter the
   progress line writes after a label: `Building Docx` also translates
   `Building Docx (2/6)` and a status shown as the last step, such as
-  `Sent to print (6/6)`.
+  `Sent to print (6/6)`. The keys behind the name of a button are carried over
+  the same way: `Undo` also translates `Undo (Ctrl+Z)`.
 - A key with `{0}` … `{9}` placeholders is a pattern for a caption built around
   a name: `'Edit {0}'` translates `Edit Title`, and what a placeholder captured
   is translated in turn (`Edit Verse 1 text` → the `Edit {0} text` and
@@ -1299,15 +1818,42 @@ Rules of the table:
   section titles, structure steps. Lyrics, field values, chords and
   attachments are never translated. Put `data-ol-no-translate` on an element
   to keep its subtree as written, or `data-ol-translate` to opt one in.
-- A preview mounted with `adoptContainer` translates the song header only; the
-  page around an adopted panel is the host's own markup.
-- Not translated: the plain-text form (`getValue({ type: 'text' })`) and the
-  chord popup, which mounts on the page rather than in the preview.
+- A preview mounted with `adoptContainer` is translated inside its panel and in
+  what opens from it: the menus, the score editor, its messages. On a page with
+  an `OpenLyricDashboard`, the page around the previews follows the Markdown
+  preview's label language too: the tools over both panels, the top bar, the
+  status line, and the share, examples and password dialogs. The text panel and
+  what opens from it stay in English, as the notation is.
+- The chord popup reads in the label language of the preview it was opened from.
+- The languages in `Locales` go by name, on the card and in the list to add one.
+  A table can name them, under their English: `'French (France)': 'បារាំង (បារាំង)'`.
+  One it leaves out goes by its own name (`français (France)`), which comes from the
+  browser.
+- Not translated: the plain-text form (`getValue({ type: 'text' })`).
+- A song without `Locales` has English labels, with one exception: when it is
+  written in the letters of a language that the browser puts before English
+  (`navigator.languages`) and that an attached plugin claims, it has the labels
+  of that one. So a reader whose phone is in Khmer keeps a Khmer page when a
+  Khmer song that does not name its language is opened. Its font does not change.
+- A blank document has no `Locales` to go by. Its labels are in the first
+  language of the browser (`navigator.languages`) that an attached plugin
+  claims, unless English comes before it, and **Type the words** writes that
+  locale into the song. Else they stay in the language of the song that was shown
+  before, so that closing one does not turn the page around. A song that is
+  started in English gets its `Locales`
+  from the title, when that is in the script of an attached language.
 - `preview.labelLocale` overrides the per-document rule for the labels only
   (the font stays document-driven). `'auto'` is the default; a locale tag such
   as `'fr-FR'` prints every song's labels in that plugin's language whatever
   its `Locales` say; `'en'`, or a tag no attached plugin claims, prints
   English. Assigning it re-renders a mounted preview.
+- `preview.resolvedLabelLocale` is the locale the labels are in, and
+  `preview.resolveLabelLocale(markdown)` that for another document: `'en'` where
+  they are English.
+- `preview.findTextLanguage(text)` says which attached language a text is
+  written in: `{ locale, labels }` of the first plugin whose labels share
+  letters with it, or `null`. Latin letters do not count, since they do not tell
+  one language from another.
 
 ### Adding to a preview's settings popup and page
 
@@ -1367,10 +1913,10 @@ diagram and chord variants, and the popup stays placed on its chord as its
 size changes.
 
 A plugin that puts its own elements into the rendered song (from
-`onAfterRender`) should mark each one with the `data-ol-plugin-ui` attribute.
-The menu's **Print** copies the preview on the page and leaves marked
-elements out, as do the dashboard panels' print exports and the Markdown
-panel's image export. **Download as Image**, `getValue()` and
+`onAfterRender` or `onAfterPatch`) should mark each one with the
+`data-ol-plugin-ui` attribute. The menu's **Print** copies the preview on the
+page and leaves marked elements out, as do the dashboard panels' print exports
+and the Markdown panel's image export. **Download as Image**, `getValue()` and
 `getElementMap()` render fresh markup, so plugin elements never reach them.
 
 On `OpenLyric`, each strumming-pattern card carries what it is played in:
@@ -1393,6 +1939,22 @@ plain `<section>` card with a `<div>` header. The Markdown preview's `Config`
 cards do not fold. Scores fold the same way on `OpenLyric` (marked
 `data-score-collapsible`, remembered by part name), and those pictures show them
 open too.
+
+### When one card is drawn anew
+
+In a dashboard, a change to one line redraws only the card or section it stands
+in, and `onBeforeRender` and `onAfterRender` do not run. A plugin's `renderers`
+are applied to the new card. What the plugin adds to the song itself, it adds
+again in `onAfterPatch`:
+
+```js
+onAfterPatch(host, { root, element }) {
+  addButtons(element); // the card that was drawn anew, in its place in `root`
+}
+```
+
+Finish before the hook returns. The page is measured next, to keep what the
+reader is pressing where it is, and anything added later moves it.
 
 ### Drawing part of the song
 
@@ -1477,19 +2039,28 @@ dashboard.openLyricMarkdownManager = new OpenLyricMarkdownManager();
 dashboard.editor = new Editor({ selectionState: true });
 
 dashboard.loadValue = async () => store.loadDraft();
-dashboard.onValueChange = async (value, { fileName, sharedDocumentDate }) => {
-  store.saveDraft(value, fileName, { sharedDocumentDate });
+dashboard.onValueChange = async (value, { fileName, ...rest }) => {
+  store.saveDraft(value, fileName, rest);
 };
 dashboard.saveValue = async (value, { fileName, sharedDocumentDate }) => {
-  store.saveDraft(value, fileName, { sharedDocumentDate });
+  store.saveDraft(value, fileName, { sharedDocumentDate, unsaved: false });
 };
 
 await dashboard.mount();
 ```
 
 `onValueChange` is the draft path: it runs on every edit and on every load.
+`unsaved` among what it is given says whether the text is in no file. Return it
+from `loadValue` (`{ content, fileName, sharedDocumentDate, unsaved }`), and after
+a reload the page still says **Kept automatically** and offers **Save**. A click on
+that note says what it means: the changes are in this browser, and in no file.
+Without it, a text that `loadValue` returns counts as saved.
 `saveValue` is the save command — Ctrl/Cmd+S and the Save buttons — and
-replaces the built-in `.md` download. The document reads as saved as soon as
+replaces the built-in `.md` download, after which a notice says under which name the
+file was saved, that it is with the downloads (not in Electron, which asks for a
+place), and that **Open File** opens it. With `saveValue` set, the page does not speak of files or of this
+browser, for only the host knows where a song goes: the note reads **Not saved yet**,
+the Save button has no _as a file_ under it, and nothing is said after **Done**. The document reads as saved as soon as
 the command is issued. If the promise `saveValue` returns rejects (or the hook
 throws), the save is undone on screen: a document that had unsaved changes is
 unsaved again, Reset goes back to the last text that was saved, and the status
@@ -1510,7 +2081,8 @@ dashboard.reset({ confirmFirst: true });
 ```
 
 `reset()` discards the unsaved changes without asking; `{ confirmFirst: true }`
-asks first, as the Reset button does. That question, and the file name
+asks first, as the Reset button does, _Reset all changes?_, and the message or
+notice that follows has **Undo**. That question, and the file name
 **Download** asks for, are dialogs inside the dashboard rather than the
 browser's `confirm()` / `prompt()`, so they still appear in an iframe sandboxed
 without `allow-modals`. Only a browser that cannot show a `<dialog>` gets the
@@ -1518,6 +2090,80 @@ native ones, and with no `prompt()` either Download keeps the current name.
 
 `getActiveOpenLyricDashboard()` finds a running dashboard from anywhere on the
 page.
+
+### From reading to editing
+
+With both previews on the page, the top bar has one button for readers who do
+not know the panels: **Edit song** opens the Markdown preview, which the song is
+edited on, and **Done** goes back to the song. Both keep the reader's place in
+the song, and **Done** brings what was changed next to that place into sight, above
+the notice that may lie over the foot of the page. Where there is room for one view only (up to 992px), the button swaps
+them, otherwise the Markdown preview opens beside the song. The `Config` card is
+folded as the preview opens, and so it is on a phone when the page starts there or
+another song is opened: the words come first. The button is hidden
+while the text panel is open, and where the text cannot be written. The first
+**Done** of a visit that leaves changes in no file says that they are kept on this
+device, and what **Save** is for. That notice, like every one without a button of
+its own, goes away with its **×**, with a flick of the finger, or as soon as the
+reader goes on with something else.
+
+A chord of the song, and its key, lead there too: the diagram that a click on them
+shows has a **Change** button. In the fold under the title the links have **Change or
+remove** and **Add a link**. The line that opens the fold names what is in it, the links
+too: _Genre · Attachments (2) rehearsal.mp3, Chart_.
+When a detail that the lyric preview keeps in that
+fold has changed, such as who wrote the song, the fold is open after **Done**.
+
+### When Monaco is loaded
+
+Monaco, the font of the text panel and what plugins add to that panel are loaded
+when the panel is first shown: during `mount()` where it is open from the start,
+otherwise when somebody opens it. The previews, all editing in the Markdown
+preview, Undo, saving and the exports work without them, so a phone is spared
+about two megabytes. Until then a page's `loadMonacoResources` is not called,
+`editor.monacoEditor` is `null`, and `editor.focusRange()` has no caret to move;
+`dashboard.isEditorOpened = true` brings it. When Monaco cannot be loaded, the
+status line says so, the previews go on, and opening the panel again tries again.
+
+### Opening a file or a link
+
+**Open File** in the page's menu, and a file dropped on the page, open a song
+(`.md`) or a text (`.txt`) as it is. A mistake in it is no reason to ask: its card
+says what to change. A file that is no text is refused in a notice, and the song
+that is open stays. Where there is **New Song**, lyrics in a `.txt` file become a
+song, as pasted ones do, called like the file when they have no title of their own;
+one **Undo** has the text back.
+
+A share link has the song in it (`?md-text=…&md-date=…`). It is written without
+quotation marks, since the app that shows the message may end the link there;
+links with them, from before, still open. A song from a link does not take the
+place of one that no file has: that one is kept, and a notice says so, with **Open
+my song**. A link that cannot be read, most often because a part of it is missing,
+says that, and the page opens on an example.
+
+### A new song
+
+**New Song** stands beside the song while it is read, and first in the page's menu.
+It closes the song that is open and shows an empty page, ready to edit (see
+[Starting a song from a blank preview](#starting-a-song-from-a-blank-preview)).
+A message says which song was closed, that it is kept on this device (see
+[Persistence](#persistence)) or, when a file has it, that **Undo** brings it back. An
+example nobody has changed goes without a word. Undo and Redo go over a song
+that was opened or closed like over any other change, and give each song its own
+file name back. The text that is replaced is kept when no file has it (see
+[Persistence](#persistence)).
+
+**Save**, **Download** and the exports are named after the document's file. A song
+whose file nobody has named goes by its title: a new one, one from a link or a
+`.txt` file, and one that was typed over an example.
+
+When `loadValue` has no text, the page opens on an example: the first registered
+one in a language that the browser lists before English, else
+`EXTENDED_WORSHIP_BUILD_EXAMPLE`. A notice says that it is an example, and leads
+to **New Song**.
+
+A page with `data-editor-shell="editor-only"` has none of this: it is for plain
+text, not for songs.
 
 ---
 
@@ -1530,7 +2176,7 @@ visibility, drafts, spellcheck preferences:
 import { EditorPreferencesStore } from 'open-lyric';
 
 const store = new EditorPreferencesStore();
-store.saveDraft(value, fileName);
+store.saveDraft(value, fileName, { sharedDocumentDate, unsaved }); // both optional
 store.loadDraft();
 ```
 
@@ -1541,27 +2187,43 @@ however recently another tab wrote; a tab with none takes the shared draft
 and carries on with it.
 
 A tab never writes over a draft another tab wrote with other text: that one
-is kept, up to five (one per tab, newest first; the oldest go first when
-storage is full). Copies of a tab's own draft leave the list once that tab
-writes again.
+is kept, up to five (one per tab, newest first). With one too many, a song that
+came from a link goes first, since the link still has it, then the oldest; so do
+the oldest when storage is full. Copies of a tab's own draft leave the list once
+that tab writes again.
 
 ```js
-store.loadKeptDrafts(); // [{ content, fileName, sharedDocumentDate, updatedAt, tabId, keptAt }]
+store.loadKeptDrafts(); // [{ content, fileName, sharedDocumentDate, unsaved, updatedAt, tabId, keptAt }]
 store.removeKeptDraft(keptAt);
 store.keepDraft({ content, fileName }); // add one yourself
+store.keepOwnDraft(nextContent); // the draft that is stored now, unless a file has it
 ```
 
-On the app pages, a reload that kept another tab's draft says so in a toast
-("This tab restored its own draft. Another tab's draft (…) was kept"), whose
-**Show kept drafts** opens Reset Draft. That dialog lists the kept drafts
-first, under _Drafts kept from other tabs_, by song title (else file name)
-and when each was kept. Loading one takes it off the list; the text it
-replaces goes on the list instead, unless it was saved to a file. A draft a
-reload restored counts as unsaved, though the page opens it clean, until it
-is edited and saved.
+On the app pages, a reload that kept another tab's draft says so in a notice
+("The song “…” from another tab is kept."), whose **Show kept drafts** opens
+Reset Draft. That dialog lists the kept drafts
+first, under _Kept drafts_, by song title (else file name) and when each was
+kept; so does the card of an empty page. Opening one takes it off the list.
+
+Whatever replaces the text of the page (another file, an example, **New Song**,
+a song from a link, a kept draft) puts it on the list, unless it was saved to a
+file, or is an example as it was loaded. A draft that a reload restored has nothing
+to go back to and does not ask on leaving, but it is still unsaved, if its record
+says so (`unsaved`) or, being older, says nothing. **Undo** brings the text back
+and takes it off the list. Only **Reset** keeps nothing: it is asked for to throw
+the changes away. A page whose `loadValue` / `onValueChange` store the text
+somewhere else than in `EditorPreferencesStore` keeps no list.
 
 Constructed with one storage for both (`new EditorPreferencesStore(s, s, s)`),
 the store keeps a single draft and no list.
+
+The place in the song is kept for the tab, too. A phone drops a page that is in
+the background when it needs the memory, and loads it anew on return: both
+previews then show the line that stood first, at the same height, as long as the
+song has that line. It stays there while sheet music is drawn above it, until the
+reader scrolls, taps or types. A phone that is turned keeps the line in the same
+way; where a field, a list or the chords are open, what they belong to comes into
+sight instead, and lists stay open.
 
 The previews keep what they remember (the settings popup, the export
 dialogs' choices and sections, saved presets, a plugin's own picks such as
@@ -1585,6 +2247,9 @@ setOpenLyricPreferenceStorage({
 });
 ```
 
+Changes made in the score editor and not applied are kept there too, and offered
+again ([Sheet music](how-to_open-lyric-score.md)).
+
 It works as `localStorage` does: string values, read and written at once
 (keep a copy in memory and save it in the background), and a method may throw
 when the storage is full or refuses. One storage serves the whole page, the
@@ -1598,10 +2263,10 @@ stays in `localStorage`.
 
 ## Package surface
 
-| Import                | Contents                                                                                                                                                            |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Import                | Contents                                                                                                                                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `open-lyric`          | The four components, base classes, types, `EditorOpenLyricPlugin`, sheet music (`OpenLyricPluginScore`), the player (`OpenLyricPlayer`, `OpenLyricPlayerPlayground`, `OpenLyricPluginPlayer`), transcription (`EditorPluginTranscript`), examples, `version`. |
-| `open-lyric/internal` | **Not public.** Shared internals for the first-party plugin packages. Do not depend on it.                                                                          |
+| `open-lyric/internal` | **Not public.** Shared internals for the first-party plugin packages. Do not depend on it.                                                                                                                                                                    |
 
 ```js
 import { version } from 'open-lyric';

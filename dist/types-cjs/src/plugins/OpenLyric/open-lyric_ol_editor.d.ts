@@ -1,4 +1,5 @@
 import * as musicTheory from './domain/music-theory.js';
+import { readPastedLyrics } from './document/pasted-lyrics.js';
 import { parseOpenLyricPlainText } from './document/plain-text-import.js';
 import * as validation from './document/validation.js';
 import { OLParser } from './domain/parser/OLParser.js';
@@ -21,6 +22,7 @@ declare const olEditorOpenLyricPluginData: {
         document: {
             checkMarkdown: typeof validation.checkOLMarkdown;
             parsePlainText: typeof parseOpenLyricPlainText;
+            readPastedLyrics: typeof readPastedLyrics;
             scheduleValidation: typeof validation.scheduleValidation;
             validation: typeof validation;
         };

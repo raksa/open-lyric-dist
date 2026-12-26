@@ -23,8 +23,9 @@ import type { StrumInstrumentId } from './instruments.js';
  * (its root, or a slash chord's bass). A ukulele is re-entrant — its G string
  * is tuned above its C — so it has no bass, and any inversion will do.
  *
- * Chords are read by Tonal, the music theory the editor uses. A name it cannot
- * read (`Cmaj2`, `Am4`, …) has no voicing on any instrument.
+ * Chords are read by Tonal, the music theory the editor uses, and names it does
+ * not know (`C(add9)`, `Cmaj2`, …) by {@link readChordName}. What names no chord
+ * has no voicing on any instrument.
  */
 /** Open-string MIDI notes, string order (lowest-pitched course first, except
  * the re-entrant ukulele), in standard tuning. */
@@ -99,8 +100,8 @@ export type ChordCard = {
 } | {
     kind: 'none';
     chord: string;
-    /** `not-a-chord`: Tonal cannot read the name. `no-voicing`: nothing
-     * playable was found for this instrument. */
+    /** `not-a-chord`: the text names none. `no-voicing`: nothing playable was
+     * found for this instrument. */
     reason: 'not-a-chord' | 'no-voicing';
 };
 /**

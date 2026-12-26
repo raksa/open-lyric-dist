@@ -1,4 +1,4 @@
-import { type OpenLyricComponentHost, type OpenLyricPlugin, type OpenLyricRenderContext, type OpenLyricRendererTargetSpec, type OpenLyricSurface, type OpenLyricTheme } from './types.js';
+import { type OpenLyricComponentHost, type OpenLyricPlugin, type OpenLyricPatchContext, type OpenLyricRenderContext, type OpenLyricRendererTargetSpec, type OpenLyricSurface, type OpenLyricTheme } from './types.js';
 /**
  * Accessors the host component gives the plugin host, so the host stays
  * decoupled from the concrete component implementation.
@@ -66,6 +66,10 @@ export declare class PluginHost {
     /** Fan out `onAfterRender`, then apply `renderers` contributions to the
      * freshly rendered DOM (each render pass starts from clean markup). */
     handleAfterRender(context: OpenLyricRenderContext): void;
+    /** The same for the one element the host page drew anew: the rest of the
+     * page still has what the last render pass gave it. */
+    handleAfterPatch(context: OpenLyricPatchContext): void;
+    private applyRenderers;
     /**
      * Let every plugin finish an off-screen export surface, one after the other.
      * One that fails is reported, and the export goes on with what is there.

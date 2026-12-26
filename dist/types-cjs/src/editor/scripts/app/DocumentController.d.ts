@@ -4,9 +4,10 @@
  */
 declare class DocumentController {
     [key: string]: any;
-    constructor({ preferences, previewController }: {
+    constructor({ preferences, previewController, openSongEditing, }: {
         preferences: any;
         previewController: any;
+        openSongEditing?: (() => void) | null | undefined;
     });
 }
 export { DocumentController };

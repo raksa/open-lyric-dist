@@ -16,6 +16,9 @@ declare class EditorPreferencesStore {
         openLyricVisible: any;
     } | null;
     savePanelVisibilityPreference(value: any): void;
+    /** Of this tab alone, as its draft is. */
+    loadSongPlaces(): any;
+    saveSongPlaces(places: any): void;
     normalizePanelSizeWeights(value: any): {
         editor: number;
         preview: number;
@@ -29,17 +32,19 @@ declare class EditorPreferencesStore {
     savePanelSizePreference(panelSizeWeights: any): void;
     normalizeDraftRecord(value: any): {
         tabId?: any;
+        updatedAt: number;
+        unsaved?: any;
         content: any;
         fileName: any;
         sharedDocumentDate: any;
-        updatedAt: number;
     } | null;
     loadDraftFromStorage(storage: any): {
         tabId?: any;
+        updatedAt: number;
+        unsaved?: any;
         content: any;
         fileName: any;
         sharedDocumentDate: any;
-        updatedAt: number;
     } | null;
     /**
      * Whether drafts live in two places: this tab's own (`sessionStorage`,
@@ -82,25 +87,38 @@ declare class EditorPreferencesStore {
     forgetKeptDraftsOfTab(tabId: any): void;
     clearDraftStorage(storage: any): void;
     loadDraft(): any;
-    saveDraft(content: any, fileName: any, { sharedDocumentDate }?: {
-        sharedDocumentDate?: string | undefined;
+    /** `unsaved`: whether the text is in no file, for the next time it opens. */
+    saveDraft(content: any, fileName: any, { sharedDocumentDate, unsaved, }?: {
+        sharedDocumentDate?: string;
+        unsaved?: boolean;
     }): void;
+    /** Whether drafts are stored in this browser: a host may keep its own. */
+    hasStoredDraft(): boolean;
     clearDraft(): void;
     /**
-     * Drafts another tab wrote that this one would have written over, newest
-     * first: a tab restores its own draft, so the shared one it replaces is
-     * kept here instead of lost (`keptAt`: when). At most
-     * {@link KEPT_DRAFTS_LIMIT}, one per tab.
+     * Drafts that something else took the place of, newest first (`keptAt`:
+     * when). Another tab's, one per tab: a tab restores its own draft, so the
+     * shared one it replaces is kept here instead of lost. And what was in no
+     * file when a new song, an example or a file was opened over it. At most
+     * {@link KEPT_DRAFTS_LIMIT}.
      */
     loadKeptDrafts(): ({
         keptAt: number;
         tabId?: any;
+        updatedAt: number;
+        unsaved?: any;
         content: any;
         fileName: any;
         sharedDocumentDate: any;
-        updatedAt: number;
     } | null)[];
     saveKeptDrafts(keptDrafts: any): boolean;
+    /**
+     * Keep the draft this browser holds, before a song from a link takes its
+     * place — unless that is the same song, or the draft is in a file. A draft
+     * this tab has only taken over is kept as the other tab's, which drops the
+     * copy once it writes on (`forgetKeptDraftsOfTab`).
+     */
+    keepOwnDraft(nextContent?: string): void;
     /** Put `draftRecord` on the kept list, replacing that tab's earlier one. */
     keepDraft(draftRecord: any): void;
     /** Drop one kept draft — the one {@link loadKeptDrafts} listed with `keptAt`. */

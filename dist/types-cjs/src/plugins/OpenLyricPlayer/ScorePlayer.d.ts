@@ -23,6 +23,11 @@ export interface ScorePlayRequest {
     /** Where to start, in seconds at the tune's own tempo. Default `0`. */
     from?: number;
 }
+/** A passage of a score, in seconds at the tune's own tempo. */
+export interface ScoreRange {
+    from: number;
+    to: number;
+}
 export interface ScorePlayerStateEvent {
     state: ScorePlayerState;
     /** The score loading, playing or paused; `null` when idle. */
@@ -66,6 +71,13 @@ export declare class ScorePlayer {
     /** Start over at the end, until stopped. */
     get isLooping(): boolean;
     set isLooping(next: boolean);
+    /**
+     * What {@link isLooping} goes over, again and again; `null`, as it is at
+     * first, for the whole score. One that is set while the music plays holds
+     * from the next round.
+     */
+    get loopRange(): ScoreRange | null;
+    set loopRange(next: ScoreRange | null);
     /** Click on every beat. */
     get hasMetronome(): boolean;
     set hasMetronome(next: boolean);
@@ -92,8 +104,9 @@ export declare class ScorePlayer {
     /** Moves to a place in the score, playing on or waiting there. */
     seek(seconds: number): void;
     /**
-     * Swaps in an edited tune, going on from the same time. One that no longer
-     * has any music stops.
+     * Swaps in an edited tune, going on from the same place in the music: its
+     * bar and beat, whatever the tempo is now. One that no longer has any music
+     * stops.
      */
     update(tune: string): Promise<void>;
     /** Stops, and goes back to the start. */

@@ -1,5 +1,4 @@
 declare const ATTACHMENT_VALUE_RE: RegExp;
-declare const AUTO_OPEN_CONFIG_FIELD_NAMES: Set<string>;
 declare const DEFAULT_TEMPO_BPM = 70;
 declare const MIN_TEMPO_BPM = 40;
 declare const MAX_TEMPO_BPM = 240;
@@ -32,9 +31,18 @@ declare const OPEN_LYRIC_POWERPOINT_DEFAULT_TYPOGRAPHY: Readonly<{
     lyricFontFace: "Courier New";
     lyricFontSize: 24;
 }>;
-declare const loadHtmlToImageModule: () => Promise<any>;
+declare const loadHtmlToImageModule: () => Promise<{
+    default: typeof import("html-to-image");
+    toSvg<T extends HTMLElement>(node: T, options?: import("html-to-image/lib/types").Options): Promise<string>;
+    toCanvas<T extends HTMLElement>(node: T, options?: import("html-to-image/lib/types").Options): Promise<HTMLCanvasElement>;
+    toPixelData<T extends HTMLElement>(node: T, options?: import("html-to-image/lib/types").Options): Promise<Uint8ClampedArray>;
+    toPng<T extends HTMLElement>(node: T, options?: import("html-to-image/lib/types").Options): Promise<string>;
+    toJpeg<T extends HTMLElement>(node: T, options?: import("html-to-image/lib/types").Options): Promise<string>;
+    toBlob<T extends HTMLElement>(node: T, options?: import("html-to-image/lib/types").Options): Promise<Blob | null>;
+    getFontEmbedCSS<T extends HTMLElement>(node: T, options?: import("html-to-image/lib/types").Options): Promise<string>;
+}>;
 declare function isTransparentColor(colorValue: any): boolean;
 declare function normalizeFontFamilyName(fontFamily: any): string;
 declare function resolveCssUrls(cssText: any, baseUrl: any): string;
 declare function escapeStyleElementText(cssText: any): string;
-export { ATTACHMENT_VALUE_RE, AUTO_OPEN_CONFIG_FIELD_NAMES, DECLARE_PART_POPUP_MARGIN_PX, DECLARE_PART_POPUP_OFFSET_PX, DEFAULT_TEMPO_BPM, MAX_TEMPO_BPM, MIN_TEMPO_BPM, OPEN_LYRIC_EXPORT_CONTROL_SELECTOR, OPEN_LYRIC_EXPORT_PROGRESS_TOTAL_STEPS, OPEN_LYRIC_POWERPOINT_DEFAULT_FONT_DETECTION_SAMPLE_TEXT, OPEN_LYRIC_POWERPOINT_DEFAULT_TYPOGRAPHY, OPEN_LYRIC_POWERPOINT_GENERIC_FONT_FAMILIES, OPEN_LYRIC_POWERPOINT_MAX_LINES_PER_SLIDE, OPEN_LYRIC_POWERPOINT_SLIDE_IMAGE_OPTIONS, OPEN_LYRIC_PRINT_LIGHT_INK_COLOR, OPEN_LYRIC_PRINT_LIGHT_SURFACE_COLOR, OPEN_LYRIC_PRINT_THEME_NAME, OPEN_LYRIC_PRINT_WINDOW_FEATURES, STRUCTURE_DEFINITIONS_BY_HEADER, escapeStyleElementText, isTransparentColor, loadHtmlToImageModule, normalizeFontFamilyName, resolveCssUrls, };
+export { ATTACHMENT_VALUE_RE, DECLARE_PART_POPUP_MARGIN_PX, DECLARE_PART_POPUP_OFFSET_PX, DEFAULT_TEMPO_BPM, MAX_TEMPO_BPM, MIN_TEMPO_BPM, OPEN_LYRIC_EXPORT_CONTROL_SELECTOR, OPEN_LYRIC_EXPORT_PROGRESS_TOTAL_STEPS, OPEN_LYRIC_POWERPOINT_DEFAULT_FONT_DETECTION_SAMPLE_TEXT, OPEN_LYRIC_POWERPOINT_DEFAULT_TYPOGRAPHY, OPEN_LYRIC_POWERPOINT_GENERIC_FONT_FAMILIES, OPEN_LYRIC_POWERPOINT_MAX_LINES_PER_SLIDE, OPEN_LYRIC_POWERPOINT_SLIDE_IMAGE_OPTIONS, OPEN_LYRIC_PRINT_LIGHT_INK_COLOR, OPEN_LYRIC_PRINT_LIGHT_SURFACE_COLOR, OPEN_LYRIC_PRINT_THEME_NAME, OPEN_LYRIC_PRINT_WINDOW_FEATURES, STRUCTURE_DEFINITIONS_BY_HEADER, escapeStyleElementText, isTransparentColor, loadHtmlToImageModule, normalizeFontFamilyName, resolveCssUrls, };

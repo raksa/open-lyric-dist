@@ -135,31 +135,60 @@ V:LH clef=bass
   line of its own has the song's `Key`, `Time` and `Tempo`. A tempo counts the
   lower number of the time: `70bpm` in `6/8` is 70 eighth notes a minute.
 - **`L:` is how long a plain `C` lasts.** Without it that is `1/8`, or `1/16`
-  in a time shorter than `3/4`.
+  in a time shorter than `3/4`. The time above the music counts, not one the
+  music changes to.
 - **No `X:` line is needed**, and an empty line does not end the tune.
 - A comment starts with `//` at the start of a line, or with `%` anywhere.
 
 | Written                         | Means                                                                 |
 | ------------------------------- | --------------------------------------------------------------------- |
 | `C D E F G A B c d e f g a b`    | Notes. `C` is middle C, `c` the C above; each `,` is an octave down, each `'` one up |
-| `^F` `_B` `=c`                   | Sharp, flat, natural, to the end of the bar; `^^` and `__` are double   |
+| `^F` `_B` `=c`                   | Sharp, flat, natural, to the end of the bar; `^^` and `__` are double, `^/` and `_/` a quarter tone |
 | `C2` `C/2` `C3/2`                | Two, a half, one and a half times `L:`                                 |
-| `z2` `Z` `x`                     | A rest, a rest of a whole bar, a rest that is not drawn                |
+| `C0 D0 E0`                       | Quarter notes without stems, as in chant, whatever `L:` is, with a blank between them |
+| `z2` `Z` `Z4` `x`                | A rest, a rest of a whole bar, one of four bars, a rest that is not drawn |
+| `y`                              | Room: moves the next note to the right and takes no time               |
 | `[CEG]2`                         | Notes struck together                                                 |
 | `"Am7"C`                         | A chord symbol over the next note                                     |
-| `"^softly"C` `"_low"C`           | Text above or below the next note                                     |
+| `"^softly"C` `"_low"C` `"<left"C` `">right"C` | Text above or below the next note, on its left or its right |
+| `"@30,10 text"C`                 | Text at a place of its own, 30 points to the right of the next note and 10 up. Nothing else moves for it. `;` begins another line under it |
 | `\|` `\|\|` `\|]` `\|:` `:\|` `::`  | Bar lines: single, double, final, and repeat signs                      |
-| `\|1 … :\|2 …`                   | First and second ending                                               |
-| `C2-C` `(CDE)`                   | A tie, a slur                                                         |
+| `\|1 … :\|2 …`                   | First and second ending. Where one begins with a line of music, `[1` or `[2` starts that line, as `\|:` does: a sign is drawn on the line it is written in. An ending can be for several times (`[1,3`, `[1-3`) or in words (`["last time"`); those in words take turns as they stand |
+| `\| [\|]`                       | One thin bar line at which the bracket of an ending stops              |
+| `C4 .\| D4`                     | A dotted line inside a bar, to show its groups. It ends no bar, a sharp or flat goes on over it, and a line of words does not count it |
+| `C2-C` `(CDE)`                   | A tie to the same note right behind it, a slur; `.-` and `.(` draw them dotted |
+| `C4 E4 & G,8`                    | A second part in the same bar, on the same staff: `&` goes back to the start of the bar. Each part lasts as long as the bar |
+| `"C"C8 & x4 "G"x4`               | A chord symbol, text or dynamic on a later beat of a long note: at a rest that is not drawn, in a second part |
 | `(3CDE`                          | A tuplet: three notes in the time of two                              |
+| `(5:3:5CDEFG`                    | A tuplet that says it all: five notes in the time of three. A plain `(5`, `(7` or `(9` takes the time of two |
 | `C>D` `C<D`                      | Dotted: the first note longer, or the second                          |
-| `{ga}C`                          | Grace notes                                                           |
+| `{ga}C` `{/g}C`                  | Grace notes; with a `/` there is a stroke through them                  |
 | `!fermata!C` `.C`                | A decoration on the next note; `score.decorations` in §8.1 lists them   |
+| `!segno!` `!coda!` `!fine!` `!D.C.!` `!D.S.alcoda!` | A jump and the places it goes to, at a note or in front of a bar line. The player follows them |
 | `K:` `M:` `L:` `Q:`              | Key, time, note length, tempo: on a line of their own or as `[K:G]` within the music |
-| `%%score {RH \| LH}`            | The staves: a name is a voice, `{ }` a brace, `[ ]` a bracket, `( )` voices on one staff |
-| `V:RH clef=bass` `[V:RH]`        | A voice and its clef; the music after it belongs to that voice         |
-| `T:`                             | A title over the staves                                               |
-| `w:`                             | Words under the line of music above                                   |
+| `Q:1/4=96` `Q:"Slowly" 3/8=60` `Q:"Freely"` | A tempo: how many of a note come in a minute, words, or both. A number alone, `Q:96`, counts the lower number of the time; words alone keep the number in force, at first the song's |
+| `M:3/4 2/4` `M:3+2/8`            | Two times that take turns: a bar is as long as either; one time of five, in groups |
+| `%%score {RH \| LH}`            | The staves: a name is a voice, `{ }` a brace, `[ ]` a bracket, `( )` voices on one staff, in the clef of the first one named |
+| `V:RH clef=bass` `[V:RH]`        | A voice and its clef; the music after it belongs to that voice. Every voice begins its lines of music at the same bars |
+| `T:` `C:` `P:A`                  | A title over the staves, the composer, the label of a part. In front of `K:`, `P:ABA` is the order the parts are played in, once each letter is a label in the music |
+| `A:` `R:` `O:`                   | The author of the words, the rhythm, the origin: over the staves as well |
+| `B:` `S:` `D:` `N:` `Z:` `H:`    | The book, the source, the discography, notes, who wrote it out, the history: under the score |
+| `%%barnumbers 1`                 | A number over every bar; `5` over every fifth, `0` at each new line     |
+| `%%setbarnb 17`                  | The first bar is number 17. Without it a pickup is not counted: the bar after it is number 1 |
+| `%%partsbox 1` `%%titleleft`     | The labels of the parts in boxes; the title on the left                |
+| `%%jazzchords`                   | The figures of the chord symbols small and raised                      |
+| `%%printtempo 0` `%%graceslurs 0` `%%keywarn 0` | Not drawn: the tempo; the slurs of grace notes; a new key at the end of the line before it |
+| `%%measurefont 9 box` `%%flatbeams` `%%stretchlast 1` | The numbers of the bars in boxes; beams level; the last line of music as wide as the others |
+| `%%staffnonote 0`                | A staff is left out of the lines of music it only rests in            |
+| `%%vocal above` `%%dynamic above` `%%volume above` `%%ornament below` `%%gchord below` | The words, the hairpins, the other dynamics, the ornaments or the chord symbols on the other side of the staff: of the voice whose `V:` stands before the line, in front of every `V:` of all voices. By themselves ornaments are above, and below for a second part (`&`) and a voice that shares the staff of another |
+| `%%voicecolor red`               | The color of the voice whose `V:` stands before the line: one word, or a color of a web page in quotes, `"#c00000"`. In a score that names no voice it does nothing |
+| `%%titlefont Georgia 18 bold`    | The font of one kind of text: a family, points (12 is the size of the text around the score), `bold` `italic` `underline` `box`. Also `subtitlefont` `composerfont` `infofont` `tempofont` `partsfont` `gchordfont` `annotationfont` `vocalfont` `voicefont` `measurefont` `repeatfont` `tripletfont` `textfont` `wordsfont` `historyfont` |
+| `%%staffsep 66` `%%sysstaffsep 56` | The least distance between lines of music, and between the staves of one, in points |
+| `%%vskip 20` `%%sep` `%%newpage` | Over the next line of music: more space, in points; a short line across; the beginning of a new page, in print and in Word |
+| `%%text …` `%%center …`          | A line of text between two lines of music; for several, `%%begintext`, the lines, `%%endtext` |
+| `%%abc-copyright …`              | The copyright, under the score                                         |
+| `w:` `W:`                        | Words under the line of music above; a verse under the whole score     |
+| `\` at the end of a line         | The music goes on in the next line, without a new staff                 |
 
 In a `w:` line every word goes to the next note. `-` splits a word over two
 notes, `_` holds it for one more note, `*` leaves a note without a word, `~`
@@ -167,9 +196,17 @@ keeps two words on one note, and `|` moves on to the next bar. A zero-width
 space (U+200B) goes to the next note as a space does, so Khmer words with their
 breaks marked need nothing else.
 
-The validator checks three things (§6):
+The first `w:` line below a line of music is its first verse, the next one its
+second. A `\` at the end of a `w:` line joins the next one to it: the two are one
+verse. A remark, a `%%` line or a field may stand between the music and its
+words. An accent is written as the letter, `é`, or as `\'e`.
+
+The validator checks four things (§6):
 
 - **Every line is notation.**
+- **Everything written is drawn.** What would leave no trace on the staff, or
+  another one than it says — a slur with one end, a sign with no note, a note
+  longer than any there is — is reported.
 - **Every bar fills its time signature.** Only these may be shorter: the first
   bar (a pickup), the last bar of a score that has a pickup or ends in a repeat
   sign, a bar next to a repeat sign or a double bar line, and a last bar that
@@ -233,7 +270,9 @@ body (`Instrumental` / `Interlude`).
 
 `{p: #N}` selects the Nth pattern from the `Config` `Strumming Patterns` list
 (1-based, in listed order). `{c: …}` accepts letters, digits, space, `+`, `-`,
-`/` and `#` only.
+`/` and `#` only. The previews and their exports show what a directive says
+without its marks: _Piano + Pads_, and `#2` as a link to that pattern (in the
+HTML the marks are in `.ol-preview-directive__mark`).
 
 ### Markdown inside fences
 
@@ -263,19 +302,29 @@ allowed **only** under `Description`, `Attachments` and `Strumming Patterns`.
 | `Subtitle`           | no       |                                                           |
 | `Description`        | no       | multiline                                                 |
 | `Artist`             | no       |                                                           |
+| `Lyricist`           | no       | free text — who wrote the words                           |
+| `Composer`           | no       | free text — who wrote the music                           |
+| `Translator`         | no       | free text — who translated the words                      |
 | `Copyright`          | no       |                                                           |
+| `Publisher`          | no       | free text — the rights holder                             |
+| `CCLI`               | no       | `^[1-9]\d{0,7}$` — e.g. `7068424`                         |
 | `Locales`            | no       | comma-separated, from the closed tag set                  |
 | `Key`                | no       | enum                                                      |
+| `Capo`               | no       | a fret from 1 to 11, e.g. `2`                             |
 | `Tempo`              | no       | `^[1-9]\d*bpm$` — no space, e.g. `68bpm`                  |
 | `Time`               | no       | enum                                                      |
+| `Duration`           | no       | `^\d{1,2}:[0-5]\d$` — e.g. `4:30`                         |
 | `Theme`              | no       |                                                           |
 | `Structure`          | **yes**  | see §5                                                    |
 | `Score Notation`     | no       | comma-separated `Score` sections, e.g. `Score 1, Score 2` |
 | `Genre`              | no       |                                                           |
 | `Style`              | no       |                                                           |
 | `Keywords`           | no       | comma-separated free text                                 |
+| `Scripture`          | no       | free text — Bible passages, `;`-separated                 |
 | `Year`               | no       | `^[1-9]\d{3}$` — four digits, e.g. `2024`                 |
 | `Melody`             | no       | free text — the tune the lyrics are sung to               |
+| `Album`              | no       | free text — the album the song appears on                 |
+| `Songbook`           | no       | free text — hymnal and number                             |
 | `Version`            | no       | a number or dotted numbers, e.g. `1` or `2.3.4`           |
 | `Attachments`        | no       | multiline, one URL per line                               |
 | `Strumming Patterns` | no       | multiline; alias `Strumming Pattern` is accepted          |
@@ -308,6 +357,40 @@ reported.
 
 **`Melody`** — the tune the lyrics are sung to, typically the name of an
 existing melody (`- Melody: Amazing Grace`). Free text, like `Genre`.
+
+**`Album`** — the album the song appears on (`- Album: Songs of the Morning`).
+Free text, like `Genre`.
+
+**`Lyricist`**, **`Composer`**, **`Translator`** — who wrote the words, who
+wrote the music, and who translated the words: free text, names separated by
+commas if there are several (`- Lyricist: Isaac Watts`). They sit beside
+`Artist`, which stays the general credit (often the performer); none of them
+is required, and none replaces another.
+
+**`Publisher`** — the rights holder, free text (`- Publisher: Hope Music`).
+`Copyright` stays the copyright line itself.
+
+**`CCLI`** — the song's CCLI number, for churches reporting under a CCLI
+licence: one to eight ASCII digits, no leading zero (`- CCLI: 7068424`).
+`#7068424`, `CCLI 7068424` and `7 068 424` are reported, with a fix that
+writes the digits alone.
+
+**`Capo`** — the fret a guitarist puts the capo on, `1` to `11`
+(`- Capo: 2`). It is information for the player and is shown beside `Key` on
+the song's meta line (`Key: G · Capo: 2 · Time: 4/4`); the chords stay as
+written and transposition does not change it. `capo 2`, `2nd fret` and
+`fret 2` are reported, with a fix that writes `2`.
+
+**`Duration`** — how long the song lasts, as minutes and seconds
+(`- Duration: 4:30`). `4 : 30`, `4.30`, `4m30s` and `4 min 30 sec` are
+reported, with a fix that writes `4:30`.
+
+**`Scripture`** — the Bible passages the song draws on, free text, several
+separated by semicolons (`- Scripture: Psalm 23; John 10:11`).
+
+**`Songbook`** — the hymnal or songbook the song belongs to and its number
+there, free text (`- Songbook: ទំនុកខ្មែរបរិសុទ្ធ, ០១`). Keep the number here
+rather than in `Title`.
 
 **`Version`** — the version of this song document: a whole number (`1`) or
 numbers joined by dots (`2.3.4`), any count of them. Pattern:
@@ -431,18 +514,36 @@ diagnostic, and its `apply_fixes` applies them all. These carry one:
 | `Time must be one of: …` | from the field's `:` to the end of the line | `: <time>` — `4 / 4` → `4/4` | `Change to <time>` |
 | `Tempo must be a whole number of beats per minute then bpm, such as 76bpm.` | from the field's `:` to the end of the line | `: <n>bpm` — `70 bpm`, `70`, `70BPM` → `70bpm` | `Change to <n>bpm` |
 | `Version must be a number or dotted numbers, such as 1 or 2.3.4.` | from the field's `:` to the end of the line | `: <version>` — `v1.2` → `1.2` | `Change to <version>` |
+| `Capo must be a fret number from 1 to 11, such as 2.` | from the field's `:` to the end of the line | `: <fret>` — `capo 2`, `2nd fret`, `fret 2` → `2` | `Change to <fret>` |
+| `CCLI must be the song number of up to eight digits, such as 7068424.` | from the field's `:` to the end of the line | `: <number>` — `#7068424`, `CCLI 7068424`, `7 068 424` → `7068424` | `Change to <number>` |
+| `Duration must be minutes and seconds, such as 4:30.` | from the field's `:` to the end of the line | `: <m:ss>` — `4 : 30`, `4.30`, `4m30s` → `4:30` | `Change to <m:ss>` |
 | `Unsupported locale. Use <tag> instead of <typed>.` | the tag | `<tag>` — `km-kh` → `km-KH` | `Change to <tag>` |
 | `Score Notation can only list Score sections. Did you mean <score>?` | the entry | `<score>` — `score1` → `Score 1` | `Change to <score>` |
 | `One note cannot last <length>. Tie shorter ones together, such as <notes>.` | the note | `<notes>` — `C5` → `C4-C` | `Change to <notes>` |
 | `One rest cannot last <length>. Write shorter ones, such as <rests>.` | the rest | `<rests>` — `z5` → `z4z` | `Change to <rests>` |
 | `Invisible character U+<code> in a line of music. Remove it.` | the characters | empty | `Remove it` |
+| `Unknown character "<character>" in a line of music.` | the character, one of `$ * ; ? @` | empty | `Remove it` |
+| `Unknown decoration "<name>".` | the sign, `!name!` | empty; the sign without its blanks where that is one, `! trill !` → `!trill!` | `Remove it`, `Change to !trill!` |
+| `Only notes can stand between { and }.` | the character, one of `$ * ; ? @` | empty | `Remove it` |
+| `<letter>: lines are not supported in a score.` | the line, for `E:` and `m:` | empty | `Remove it` |
+| `A length goes right after its note, such as G2.` | the blank and the length, ` 2` in `C 2` | the length | `Change to 2` |
+| `These grace notes are drawn at the first note after the &. Write them there.` | `{ga}&` | `&{ga}` | `Change to &{ga}` |
+| `A sign or a text in front of an & is drawn at the first note after it. Write it there.` | `!f!&` | `&!f!` | `Change to &!f!` |
+| `Grace notes in front of a hidden rest are not drawn. Write z instead of x.` | `{ga}x8` | `{ga}z8` | `Change to {ga}z8` |
+
+More diagnostics of sheet music carry one, titled the same way: each with a
+`fix` in the list of §8.1, which says what is written, and is empty where the
+sign goes.
 
 A repeat whose count is itself wrong (`(0x)`, `(02x)`) gets no fix, and
 neither does a value with more than one reading: a Key ending in a capital
 `M` (`GM` may mean G major or G minor), a Key or Time outside its list
 however it is spelled, a Tempo of `0bpm` or with a fraction, a two-digit
 Year, a Version that is not dotted numbers once a leading `v` is dropped, a
-tag outside the locale list.
+Capo of `0` or past `11`, a CCLI number of more than eight digits, a Duration
+whose seconds pass `59`, a tag outside the locale list. In sheet music, letters
+that are no note, a `#`, a `]` or a `}`, a length that stands alone, a `+:` or an
+`s:` line, and a sign of several words, `!my sign!`, get none either.
 
 ### Fences
 
@@ -472,6 +573,9 @@ tag outside the locale list.
 | `Tempo must be a whole number of beats per minute then bpm, such as 76bpm.`                                                                     | `70 bpm`, `70`, or `0bpm`.                             |
 | `Year must be a four-digit year, such as 2024.`                                                                                                 | `24`, `2023-2024`, or other-script digits.             |
 | `Version must be a number or dotted numbers, such as 1 or 2.3.4.` | `v1.2`, `1.`, `1.02`, or `1.0-beta`. |
+| `Capo must be a fret number from 1 to 11, such as 2.` | `0`, `12`, `capo 2`, or `2nd fret`. |
+| `CCLI must be the song number of up to eight digits, such as 7068424.` | `#7068424`, `CCLI 7068424`, or nine digits. |
+| `Duration must be minutes and seconds, such as 4:30.` | `4 min`, `270`, `4:75`, or `4m30s`. |
 | `Missing required config fields: …`                                                                                                             | `Title` or `Structure` is absent.            |
 | `Locales must be a comma-separated list of locales with no empty entry.`                                                                        | A trailing comma or an empty slot.                     |
 | `Duplicate locale. <tag> is already listed.`                                                                                                    | The same locale tag listed twice.                      |
@@ -522,40 +626,73 @@ tag outside the locale list.
 | `This line is not music. Start a line of words with w:.` | A line of words without its `w:`. |
 | `"<text>" is not a note. Chord symbols go in quotes, such as "Am"; a line of words starts with w:.` | Letters that are no notation in a line of music, such as a bare `Dm7`. |
 | `A chord symbol needs a closing quote, such as "Am".` | A `"` with no partner on its line. |
+| `A % in a text needs a backslash in front of it: \%.` | A `%` between quotes, which would begin a comment. |
 | `A length goes right after its note, such as G2.` | A number or `/` on its own, as in `G 2`. |
 | `This <bracket> closes nothing.` | A `]` or `}` with nothing open. |
 | `Unknown character "<character>" in a line of music.` | Any other character ABC has no use for. |
 | `Invisible character U+<code> in a line of music. Remove it.` | A zero-width character among the notes. It is fine in a `w:` line. |
 | `Unknown decoration "<name>".` | A `!name!` that is not one of §8.1's `score.decorations`. |
+| `Nothing is drawn for <sign>. Write <other> instead.` | A `!name!` of ABC that leaves no trace on the staff, such as `!trem1!`, with one that does the same: `score.decorations.undrawn` in §8.1. |
+| `Nothing is drawn for <sign>.` | The same where there is nothing to write for it, such as `!courtesy!`. |
+| `Signs go in front of their notes, such as !f!C. A line of them is drawn as words.` | An `s:` line. |
 | `Notes struck together need a closing bracket, such as [CEG].` | A `[` with no `]`. |
+| `There is no note between these brackets.` | Brackets with nothing in them, `[]`. |
+| `A bracket has its first note right after it, such as [CEG].` | A blank behind the `[`. |
+| `Between brackets, one sign can stand in front of a note, such as [!1!C!3!E]. Write any other in front of the bracket.` | Two signs at one note of a group, `[!1!!accent!CE]`. |
 | `Grace notes need a closing brace, such as {ga}.` | A `{` with no `}`. |
 | `Only notes can stand between { and }.` | Anything else among the grace notes. |
+| `Only notes can stand between { and }. Write <mark> in front of them.` | A sign §8.1 lists, or a text, among the grace notes, such as `{g!trill!a}`. |
+| `There is no grace note between these braces.` | Braces with nothing in them, `{}`. |
+| `Only the last of these grace notes are drawn. Write them together, such as {ga}.` | Two groups in front of one note, `{g}{a}C`. |
+| `The stroke through grace notes goes right in front of the first of them, such as {/ga}.` | A `/` with a blank after it, or with no grace note after it. |
+| `The stroke through grace notes goes in front of a slur, such as {/(ga)}.` | `{(/ga)}`. |
+| `These grace notes are drawn at the first note after the &. Write them there.` | Grace notes in front of an `&`, as in `C8 {ga}& E8`. |
+| `A sign or a text in front of an & is drawn at the first note after it. Write it there.` | A decoration, a chord symbol or a text in front of an `&`, as in `C8 !f!& E8`. |
+| `Grace notes in front of a hidden rest are not drawn. Write z instead of x.` | Grace notes in front of an `x`, as in `{ga}x8`. |
+| `A tie goes between two grace notes, such as {g-g}.` | A `-` at either end of the grace notes. |
+| `A slur or a tie between grace notes cannot be dotted.` | `{.(ga)}`. |
+| `A grace note cannot last 0.` | `{g0}`. |
+| `Grace notes are always beamed together. Take the backquote out.` | A backquote between the braces. |
 | `Write a tuplet as (3, (3:2 or (3:2:4.` | A tuplet with a number missing, such as `(3:`. |
 | `A tuplet cannot start inside another one.` | A `(3` before the last one has its notes. |
 | `A slur ends right after a note, such as (AB).` | A `)` with no note in front of it. |
+| `A slur goes from one note to a later one, such as (CDE). Write its other end, or take this one out.` | A `(` or `)` without its other half, or a slur over one note. |
+| `<sign> needs its other half, on another note.` | One end of a hairpin or a glissando, such as `!<(!` without `!<)!`, or with the other one in another part of the bar, across the `&`. |
 | `A tie goes right after a note, such as A2-A.` | A `-` with no note in front of it. |
+| `A dotted tie goes between two single notes, with nothing else there, such as A.-A.` | A `.-` beside notes struck together, or with a sign after it. |
 | `<sign> goes between two notes, such as A<sign>B.` | A `>` or `<` with no note in front of it. |
 | `No note follows <mark>, so it is not drawn.` | A chord symbol, text or decoration at the end of a line. |
 | `No note follows these grace notes, so they are not drawn.` | Grace notes at the end of a line. |
-| `<field> cannot come between <mark> and its note. Move it in front.` | A field after a chord symbol, as in `"Am"[K:G]A`. |
+| `<field> cannot come between <mark> and its note. Move it in front.` | A field behind a chord symbol, a text, a sign, grace notes, a tuplet's number or an opening `(`, as in `"Am"[K:G]A`. The range covers both. |
 | `[<letter>:] cannot stand inside a line of music. Give it a line of its own.` | A field that needs its own line, such as `[w:la]`. |
 | `<letter>: lines are not supported in a score.` | An `E:`, `m:` or `+:` line. |
 | `K: must be a key, such as G, F#m or D dorian.` | A `K:` value that names no key or clef. |
 | `M: must be a time signature, such as 6/8, C or none.` | An `M:` value that is no time signature. |
 | `L: must be a note length, such as 1/8.` | An `L:` value that is no fraction. |
-| `Q: must be a tempo, such as 1/4=90.` | A `Q:` value that is no tempo. |
+| `Q: must be a tempo, such as 1/4=90.` | A `Q:` value that is no tempo: words without quotes, or a note without its number. |
 | `V: must name a voice, such as V:1 or V:RH.` | An empty `V:`. |
 | `Voice <name> is not in %%score. Use <names>, or add it there.` | A voice the `%%score` line leaves out, so it would not be drawn. |
+| `This is not the name of a voice.` | Something in a `%%score` line that no voice can be called. |
+| `This voice is named in the line already.` | A voice twice in one `%%score` line. |
+| `This group is not closed.` | A `(`, `[` or `{` of a `%%score` line with no partner. |
+| `This sign closes a group that was not opened.` | A `)`, `]` or `}` of a `%%score` line with no partner. |
+| `A group cannot stand inside a group of the same sign.` | `%%score {{1 2} 3}`. |
 | `A score holds one tune. Put the next one in an ol:Score of its own.` | A second `X:` line, or one below the music. |
-| `One note cannot last <length>. Tie shorter ones together, such as <notes>.` | A length no single note has, such as `C5` in eighths. |
-| `One note cannot last <length>. Tie shorter ones together.` | The same beside a `>` or `<`, or for notes struck together that have lengths of their own. |
-| `One rest cannot last <length>. Write shorter ones, such as <rests>.` | A length no single rest has. |
-| `One rest cannot last <length>. Write shorter ones.` | The same beside a `>` or `<`. |
+| `One note cannot last <length>. Tie shorter ones together, such as <notes>.` | A length no single note has, such as `C5` in eighths. The longest is a double whole note, with up to three dots. |
+| `One note cannot last <length>. Tie shorter ones together.` | The same beside a `>` or `<`, for notes struck together that have lengths of their own, or for a number that would take more than eight notes, such as `C1000`. |
+| `One rest cannot last <length>. Write shorter ones, such as <rests>.` | A length no single rest has. The longest is a whole rest, with dots; a rest of whole bars is a `Z`. |
+| `One rest cannot last <length>. Write shorter ones.` | The same beside a `>` or `<`, or for a number that would take more than eight rests, such as `z1000`. |
 | `One <kind> cannot last <length>. Write a tuplet, such as (3CDE.` | A note or rest of a length only a tuplet gives, such as `C/3`. |
+| `One <kind> cannot last <length>. The shortest there is lasts 1/64.` | A note or rest shorter than a 64th. |
+| `This rest takes whole bars. Write a bar line between it and what stands next to it.` | A `Z` with a note or another rest in its bar. |
 | `This bar is <length> too long for <time> time.` | Notes that last longer than the time signature allows. |
 | `This bar is <length> too short for <time> time.` | Notes that do not fill the bar, where a bar has to be full (§2). |
-| `This syllable has no note above it.` | One syllable more than the line above has notes. |
-| `These <n> syllables have no notes above them.` | Several syllables more than the line above has notes. |
+| `This part is <length> too short for its bar.` | A part that ends before the longest one of its bar does, `C8 & E4`. It is drawn and played as if rests filled it. |
+| `<field> is neither drawn nor played in a second part. Write it in the first part of the bar.` | A label, a key, a time or a tempo behind an `&`, such as `C8 & E4 [K:G] F4`. A clef can stand there. |
+| `The lines of the voices do not match. Begin a new line at the same bar in every voice.` | One voice begins a new line of music where another goes on. They are drawn and played bar beside bar all the same. |
+| `<tuplet> takes the time of two notes here. For the time of three, write <tuplet>.` | A plain `(5`, `(7` or `(9` in 6/8, 9/8 or 12/8, where the bar is too short for just that reason. |
+| `"<word>" has no note above it.` | One word, or the last syllables of one, more than the line above has notes. |
+| `"<words>" have no notes above them.` | Several words more than the line above has notes. More than six syllables end with `…`. |
 | `Words need a line of music above them.` | A `w:` line before any music. |
 
 ---
@@ -569,19 +706,24 @@ tag outside the locale list.
 - Description:
 	A gentle worship draft for acoustic teams.
 - Artist: Open Lyric Team
+- Lyricist: Open Lyric Team
 - Copyright: 2026 Open Lyric
 - Locales: en-US
 - Key: G
+- Capo: 2
 - Tempo: 68bpm
 - Time: 4/4
+- Duration: 3:45
 - Theme: Quiet trust
 - Structure: IV1PCXV2CO
 - Score Notation: Score 1
 - Genre: Worship
 - Style: Acoustic
 - Keywords: trust, morning, worship
+- Scripture: Psalm 46:10
 - Year: 2026
 - Melody: Original tune
+- Album: Morning Songs
 - Version: 1.0
 - Attachments: https://example.com/audio/quiet-river-demo.mp3
 - Strumming Patterns:
@@ -718,7 +860,7 @@ validating a song before serializing it to notation.
     "notation": "ABC 2.1",
     "reference": "https://abcnotation.com/wiki/abc:standard:v2.1",
     "fromConfig": { "K": "Key", "M": "Time", "Q": "Tempo" },
-    "defaultNoteLength": "L: is 1/8 unless set, or 1/16 in a time shorter than 3/4.",
+    "defaultNoteLength": "L: is 1/8 unless set, or 1/16 where the time above the music is shorter than 3/4.",
     "tempo": "Config Tempo counts the lower number of the time: 70bpm in 6/8 is Q:1/8=70.",
     "lineFields": ["A", "B", "C", "D", "F", "G", "H", "I", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Z", "r", "s", "w"],
     "inlineFields": ["I", "K", "L", "M", "P", "Q", "V", "r"],
@@ -727,7 +869,8 @@ validating a song before serializing it to notation.
       "_": "holds the word for one more note",
       "*": "leaves a note without a word",
       "~": "keeps two words on one note",
-      "|": "moves on to the next bar"
+      "|": "moves on to the next bar",
+      "\\": "at the end of the line, joins the next w: line to it"
     },
     "decorations": {
       "form": "!name! before a note",
@@ -744,6 +887,10 @@ validating a song before serializing it to notation.
         "courtesy", "p", "pp", "f", "ff", "mf", "mp", "ppp", "pppp", "fff", "ffff", "sfz",
         "crescendo(", "crescendo)", "diminuendo(", "diminuendo)", "glissando(", "glissando)", "~(",
         "~)", "<", ">", "tr", "plus", "emphasis", "^", "<(", "<)", ">(", ">)"
+      ],
+      "undrawn": [
+        "trem1", "trem2", "trem3", "trem4", "turnx", "invertedturn", "invertedturnx", "trill(",
+        "trill)", "xstem", "editorial", "courtesy"
       ]
     }
   },
@@ -801,7 +948,7 @@ validating a song before serializing it to notation.
     }
   },
   "config": {
-    "fields": ["Title", "Subtitle", "Description", "Artist", "Copyright", "Locales", "Key", "Tempo", "Time", "Theme", "Structure", "Score Notation", "Genre", "Style", "Keywords", "Year", "Melody", "Version", "Attachments", "Strumming Patterns"],
+    "fields": ["Title", "Subtitle", "Description", "Artist", "Lyricist", "Composer", "Translator", "Copyright", "Publisher", "CCLI", "Locales", "Key", "Capo", "Tempo", "Time", "Duration", "Theme", "Structure", "Score Notation", "Genre", "Style", "Keywords", "Scripture", "Year", "Melody", "Album", "Songbook", "Version", "Attachments", "Strumming Patterns"],
     "required": ["Title", "Structure"],
     "multiline": ["Description", "Attachments", "Strumming Patterns"],
     "aliases": { "Strumming Pattern": "Strumming Patterns" },
@@ -809,7 +956,7 @@ validating a song before serializing it to notation.
       "Key": ["C", "Db", "D", "Eb", "E", "F", "F#", "Gb", "G", "Ab", "A", "Bb", "B", "Am", "Bbm", "Bm", "Cm", "C#m", "Dm", "D#m", "Ebm", "Em", "Fm", "F#m", "Gm", "G#m"],
       "Time": ["4/4", "2/2", "2/4", "3/4", "3/8", "6/8", "9/8", "12/8"]
     },
-    "patterns": { "Tempo": "^[1-9]\\d*bpm$", "Year": "^[1-9]\\d{3}$", "Version": "^(?:0|[1-9]\\d*)(?:\\.(?:0|[1-9]\\d*))*$" },
+    "patterns": { "Tempo": "^[1-9]\\d*bpm$", "Year": "^[1-9]\\d{3}$", "Version": "^(?:0|[1-9]\\d*)(?:\\.(?:0|[1-9]\\d*))*$", "Capo": "^(?:[1-9]|1[01])$", "CCLI": "^[1-9]\\d{0,7}$", "Duration": "^\\d{1,2}:[0-5]\\d$" },
     "locales": {
       "separator": ",",
       "caseInsensitiveMatch": false,
@@ -918,6 +1065,9 @@ validating a song before serializing it to notation.
     { "message": "Tempo must be a whole number of beats per minute then bpm, such as 76bpm.", "cause": "Tempo written as '70 bpm', '70', or '0bpm'.", "fix": ": <n>bpm, unless the count is 0 or has a fraction" },
     { "message": "Year must be a four-digit year, such as 2024.", "cause": "Year written as '24', '2023-2024', or with other-script digits." },
     { "message": "Version must be a number or dotted numbers, such as 1 or 2.3.4.", "cause": "Version written as 'v1.2', '1.', '1.02', or '1.0-beta'.", "fix": ": <version>, when only a leading v is wrong" },
+    { "message": "Capo must be a fret number from 1 to 11, such as 2.", "cause": "Capo written as '0', '12', 'capo 2', or '2nd fret'.", "fix": ": <fret>, when the fret is 1 to 11 and only words around it are wrong" },
+    { "message": "CCLI must be the song number of up to eight digits, such as 7068424.", "cause": "CCLI written as '#7068424', 'CCLI 7068424', or with nine digits.", "fix": ": <number>, when only a prefix, spaces or separators are wrong" },
+    { "message": "Duration must be minutes and seconds, such as 4:30.", "cause": "Duration written as '4 min', '270', '4:75', or '4m30s'.", "fix": ": <m:ss>, when it reads as minutes then seconds under 60" },
     { "message": "Missing required config fields: ...", "cause": "Title or Structure is absent from Config." },
     { "message": "Locales must be a comma-separated list of locales with no empty entry.", "cause": "A trailing comma or an empty slot." },
     { "message": "Duplicate locale. <tag> is already listed.", "cause": "The same locale tag listed twice." },
@@ -953,40 +1103,73 @@ validating a song before serializing it to notation.
     { "message": "This line is not music. Start a line of words with w:.", "cause": "A line of words without its 'w:'." },
     { "message": "\"<text>\" is not a note. Chord symbols go in quotes, such as \"Am\"; a line of words starts with w:.", "cause": "Letters that are no notation in a line of music, such as a bare Dm7." },
     { "message": "A chord symbol needs a closing quote, such as \"Am\".", "cause": "A quote with no partner on its line." },
-    { "message": "A length goes right after its note, such as G2.", "cause": "A number or slash on its own, as in 'G 2'." },
+    { "message": "A % in a text needs a backslash in front of it: \\%.", "cause": "A '%' between quotes, which would begin a comment.", "fix": "the text with \\%" },
+    { "message": "A length goes right after its note, such as G2.", "cause": "A number or slash on its own, as in 'G 2'.", "fix": "the length, where only blanks part it from a note without one" },
     { "message": "This <bracket> closes nothing.", "cause": "A ']' or '}' with nothing open." },
-    { "message": "Unknown character \"<character>\" in a line of music.", "cause": "Any other character ABC has no use for." },
+    { "message": "Unknown character \"<character>\" in a line of music.", "cause": "Any other character ABC has no use for.", "fix": "empty, for one of $ * ; ? @" },
     { "message": "Invisible character U+<code> in a line of music. Remove it.", "cause": "A zero-width character among the notes. It is fine in a w: line.", "fix": "" },
-    { "message": "Unknown decoration \"<name>\".", "cause": "A !name! that is not listed under score.decorations." },
+    { "message": "Unknown decoration \"<name>\".", "cause": "A !name! that is not listed under score.decorations.", "fix": "empty, or the sign without blanks around its name; none for several words" },
+    { "message": "Nothing is drawn for <sign>. Write <other> instead.", "cause": "A !name! of ABC that leaves no trace on the staff, such as !trem1!, with one that does the same: see score.decorations.undrawn.", "fix": "<other>" },
+    { "message": "Nothing is drawn for <sign>.", "cause": "The same where there is nothing to write for it, such as !courtesy!.", "fix": "" },
+    { "message": "Signs go in front of their notes, such as !f!C. A line of them is drawn as words.", "cause": "An s: line." },
     { "message": "Notes struck together need a closing bracket, such as [CEG].", "cause": "A '[' with no ']'." },
+    { "message": "There is no note between these brackets.", "cause": "Brackets with nothing in them, '[]'." },
+    { "message": "A bracket has its first note right after it, such as [CEG].", "cause": "A blank behind the '['.", "fix": "" },
+    { "message": "Between brackets, one sign can stand in front of a note, such as [!1!C!3!E]. Write any other in front of the bracket.", "cause": "Two signs at one note of a group, '[!1!!accent!CE]'." },
     { "message": "Grace notes need a closing brace, such as {ga}.", "cause": "A '{' with no '}'." },
-    { "message": "Only notes can stand between { and }.", "cause": "Anything else among the grace notes." },
+    { "message": "Only notes can stand between { and }.", "cause": "Anything else among the grace notes.", "fix": "empty, for one of $ * ; ? @" },
+    { "message": "Only notes can stand between { and }. Write <mark> in front of them.", "cause": "A sign score.decorations lists, or a text, among the grace notes, such as {g!trill!a}." },
+    { "message": "There is no grace note between these braces.", "cause": "Braces with nothing in them, '{}'.", "fix": "" },
+    { "message": "Only the last of these grace notes are drawn. Write them together, such as {ga}.", "cause": "Two groups in front of one note, '{g}{a}C'.", "fix": "{<notes>}" },
+    { "message": "The stroke through grace notes goes right in front of the first of them, such as {/ga}.", "cause": "A '/' with a blank after it, or with no grace note after it.", "fix": "" },
+    { "message": "The stroke through grace notes goes in front of a slur, such as {/(ga)}.", "cause": "'{(/ga)}'.", "fix": "/(" },
+    { "message": "These grace notes are drawn at the first note after the &. Write them there.", "cause": "Grace notes in front of an '&', as in 'C8 {ga}& E8'.", "fix": "&{<notes>}" },
+    { "message": "A sign or a text in front of an & is drawn at the first note after it. Write it there.", "cause": "A decoration, a chord symbol or a text in front of an '&', as in 'C8 !f!& E8'.", "fix": "the '&' and then the sign" },
+    { "message": "Grace notes in front of a hidden rest are not drawn. Write z instead of x.", "cause": "Grace notes in front of an 'x', as in '{ga}x8'.", "fix": "{<notes>}z<length>" },
+    { "message": "A tie goes between two grace notes, such as {g-g}.", "cause": "A '-' at either end of the grace notes.", "fix": "" },
+    { "message": "A slur or a tie between grace notes cannot be dotted.", "cause": "'{.(ga)}'.", "fix": "the sign without its dot" },
+    { "message": "A grace note cannot last 0.", "cause": "'{g0}'.", "fix": "the note" },
+    { "message": "Grace notes are always beamed together. Take the backquote out.", "cause": "A backquote between the braces.", "fix": "" },
     { "message": "Write a tuplet as (3, (3:2 or (3:2:4.", "cause": "A tuplet with a number missing, such as '(3:'." },
     { "message": "A tuplet cannot start inside another one.", "cause": "A '(3' before the last one has its notes." },
     { "message": "A slur ends right after a note, such as (AB).", "cause": "A ')' with no note in front of it." },
+    { "message": "A slur goes from one note to a later one, such as (CDE). Write its other end, or take this one out.", "cause": "A '(' or ')' without its other half, or a slur over one note.", "fix": "" },
+    { "message": "<sign> needs its other half, on another note.", "cause": "One end of a hairpin or a glissando, such as !<(! without !<)!, or with the other one in another part of the bar, across the '&'.", "fix": "" },
     { "message": "A tie goes right after a note, such as A2-A.", "cause": "A '-' with no note in front of it." },
+    { "message": "A dotted tie goes between two single notes, with nothing else there, such as A.-A.", "cause": "A '.-' beside notes struck together, or with a sign after it.", "fix": "-" },
     { "message": "<sign> goes between two notes, such as A<sign>B.", "cause": "A '>' or '<' with no note in front of it." },
     { "message": "No note follows <mark>, so it is not drawn.", "cause": "A chord symbol, text or decoration at the end of a line." },
     { "message": "No note follows these grace notes, so they are not drawn.", "cause": "Grace notes at the end of a line." },
-    { "message": "<field> cannot come between <mark> and its note. Move it in front.", "cause": "A field after a chord symbol, as in '\"Am\"[K:G]A'." },
+    { "message": "<field> cannot come between <mark> and its note. Move it in front.", "cause": "A field behind a chord symbol, a text, a sign, grace notes, a tuplet's number or an opening '(', as in '\"Am\"[K:G]A'. The range covers both.", "fix": "<field><mark>" },
     { "message": "[<letter>:] cannot stand inside a line of music. Give it a line of its own.", "cause": "A field that needs its own line, such as [w:la]." },
-    { "message": "<letter>: lines are not supported in a score.", "cause": "An E:, m: or +: line." },
+    { "message": "<letter>: lines are not supported in a score.", "cause": "An E:, m: or +: line.", "fix": "empty, but for a +: line" },
     { "message": "K: must be a key, such as G, F#m or D dorian.", "cause": "A K: value that names no key or clef." },
     { "message": "M: must be a time signature, such as 6/8, C or none.", "cause": "An M: value that is no time signature." },
     { "message": "L: must be a note length, such as 1/8.", "cause": "An L: value that is no fraction." },
-    { "message": "Q: must be a tempo, such as 1/4=90.", "cause": "A Q: value that is no tempo." },
+    { "message": "Q: must be a tempo, such as 1/4=90.", "cause": "A Q: value that is no tempo: words without quotes, or a note without its number." },
     { "message": "V: must name a voice, such as V:1 or V:RH.", "cause": "An empty V:." },
     { "message": "Voice <name> is not in %%score. Use <names>, or add it there.", "cause": "A voice the %%score line leaves out, so it would not be drawn." },
+    { "message": "This is not the name of a voice.", "cause": "Something in a %%score line that no voice can be called." },
+    { "message": "This voice is named in the line already.", "cause": "A voice twice in one %%score line.", "fix": "" },
+    { "message": "This group is not closed.", "cause": "A '(', '[' or '{' of a %%score line with no partner." },
+    { "message": "This sign closes a group that was not opened.", "cause": "A ')', ']' or '}' of a %%score line with no partner.", "fix": "" },
+    { "message": "A group cannot stand inside a group of the same sign.", "cause": "'%%score {{1 2} 3}'." },
     { "message": "A score holds one tune. Put the next one in an ol:Score of its own.", "cause": "A second X: line, or one below the music." },
     { "message": "One note cannot last <length>. Tie shorter ones together, such as <notes>.", "cause": "A length no single note has, such as C5 in eighths.", "fix": "<notes>" },
-    { "message": "One note cannot last <length>. Tie shorter ones together.", "cause": "The same beside a '>' or '<', or for notes struck together that have lengths of their own." },
+    { "message": "One note cannot last <length>. Tie shorter ones together.", "cause": "The same beside a '>' or '<', for notes struck together that have lengths of their own, or for a number that would take more than eight notes." },
     { "message": "One rest cannot last <length>. Write shorter ones, such as <rests>.", "cause": "A length no single rest has.", "fix": "<rests>" },
-    { "message": "One rest cannot last <length>. Write shorter ones.", "cause": "The same beside a '>' or '<'." },
+    { "message": "One rest cannot last <length>. Write shorter ones.", "cause": "The same beside a '>' or '<', or for a number that would take more than eight rests." },
     { "message": "One <kind> cannot last <length>. Write a tuplet, such as (3CDE.", "cause": "A note or rest of a length only a tuplet gives, such as C/3." },
+    { "message": "One <kind> cannot last <length>. The shortest there is lasts 1/64.", "cause": "A note or rest shorter than a 64th." },
+    { "message": "This rest takes whole bars. Write a bar line between it and what stands next to it.", "cause": "A 'Z' with a note or another rest in its bar.", "fix": "the rest with a bar line" },
     { "message": "This bar is <length> too long for <time> time.", "cause": "Notes that last longer than the time signature allows." },
     { "message": "This bar is <length> too short for <time> time.", "cause": "Notes that do not fill the bar, where a bar has to be full." },
-    { "message": "This syllable has no note above it.", "cause": "One syllable more than the line above has notes." },
-    { "message": "These <n> syllables have no notes above them.", "cause": "Several syllables more than the line above has notes." },
+    { "message": "This part is <length> too short for its bar.", "cause": "A part that ends before the longest one of its bar does, 'C8 & E4'. It is drawn and played as if rests filled it.", "fix": "its music with the rests behind it, unless a note of it is tied" },
+    { "message": "<field> is neither drawn nor played in a second part. Write it in the first part of the bar.", "cause": "A label, a key, a time or a tempo behind an '&', such as 'C8 & E4 [K:G] F4'. A clef can stand there." },
+    { "message": "The lines of the voices do not match. Begin a new line at the same bar in every voice.", "cause": "One voice begins a new line of music where another goes on. They are drawn and played bar beside bar all the same." },
+    { "message": "<tuplet> takes the time of two notes here. For the time of three, write <tuplet>.", "cause": "A plain (5, (7 or (9 in 6/8, 9/8 or 12/8, where the bar is too short for just that reason.", "fix": "<tuplet>" },
+    { "message": "\"<word>\" has no note above it.", "cause": "One word, or the last syllables of one, more than the line above has notes." },
+    { "message": "\"<words>\" have no notes above them.", "cause": "Several words more than the line above has notes. More than six syllables end with '…'." },
     { "message": "Words need a line of music above them.", "cause": "A w: line before any music." }
   ]
 }
@@ -1054,7 +1237,12 @@ schema can carry is enforced for you.
           "description": "One entry per line; lines after the first are written indented."
         },
         "Artist": { "type": "string", "minLength": 1 },
+        "Lyricist": { "type": "string", "description": "Who wrote the words." },
+        "Composer": { "type": "string", "description": "Who wrote the music." },
+        "Translator": { "type": "string", "description": "Who translated the words." },
         "Copyright": { "type": "string", "minLength": 1 },
+        "Publisher": { "type": "string", "description": "The rights holder." },
+        "CCLI": { "type": "string", "pattern": "^[1-9]\\d{0,7}$", "examples": ["7068424"] },
         "Locales": {
           "type": "array",
           "items": { "$ref": "#/$defs/localeTag" },
@@ -1069,8 +1257,10 @@ schema can carry is enforced for you.
             "Gm", "G#m"
           ]
         },
+        "Capo": { "type": "string", "pattern": "^(?:[1-9]|1[01])$", "examples": ["2"] },
         "Tempo": { "type": "string", "pattern": "^[1-9]\\d*bpm$", "examples": ["68bpm", "120bpm"] },
         "Time": { "type": "string", "enum": ["4/4", "2/2", "2/4", "3/4", "3/8", "6/8", "9/8", "12/8"] },
+        "Duration": { "type": "string", "pattern": "^\\d{1,2}:[0-5]\\d$", "examples": ["4:30"] },
         "Theme": { "type": "string" },
         "Structure": {
           "type": "string",
@@ -1092,8 +1282,11 @@ schema can carry is enforced for you.
           "items": { "type": "string", "pattern": "^[^,]+$" },
           "description": "Serialized as one comma-separated line."
         },
+        "Scripture": { "type": "string", "description": "Bible passages, separated by semicolons." },
         "Year": { "type": "string", "pattern": "^[1-9]\\d{3}$", "examples": ["2024"] },
         "Melody": { "type": "string", "description": "The tune the lyrics are sung to." },
+        "Album": { "type": "string", "description": "The album the song appears on." },
+        "Songbook": { "type": "string", "description": "The hymnal and the song's number in it." },
         "Version": {
           "anyOf": [
             { "type": "string", "pattern": "^(?:0|[1-9]\\d*)(?:\\.(?:0|[1-9]\\d*))*$" },

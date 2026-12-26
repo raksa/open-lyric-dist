@@ -60,10 +60,10 @@ The same class attaches to an `OpenLyricMarkdownManager`. Attached, it adds:
   Markdown preview draws them in the `Config` card. The button sits in the
   card's title row; on `OpenLyric`, where the cards are folded until opened,
   pressing it plays without opening or closing the card. A press loops the
-  pattern in the song's `Key`, `Tempo` and `Time`. On `OpenLyric` the key is the one
-  the song is shown in, so a transposition changes what the pattern strums.
-  Press again to stop. While a pattern plays, its button shows a stop square
-  and the step sounding is highlighted on the card.
+  pattern in the song's `Key`, `Tempo` and `Time`. On `OpenLyric` the key is the
+  one the song is shown in, so a transposition changes what the pattern strums.
+  Press again to stop. While a pattern plays, its button shows a stop square and
+  the step sounding is highlighted on the card.
 - **Chords that play.** A click on a chord (`[G]`, and the `Key` value) rolls
   it. The chord popover still opens as before, and gets a play button in its
   header that rolls the chord again. The popover of a `{p:#n}` pattern
@@ -90,21 +90,21 @@ It works the same on the `OpenLyricDashboard`'s adopt-mode previews. There the
 Instrument picker joins the panel's own settings popup, above its Reset, and a
 card the panel swaps in without a full render gets its button back.
 
-| Option       | Meaning                                                                                                                  |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `instrument` | The instrument to start on and the one Reset returns to. Default `'guitar'`. An unknown id throws.                       |
-| `player`     | The `OpenLyricPlayer` to play through. Default: one player the whole page shares.                                        |
-| `storageKey` | localStorage key for the instrument a reader picks. Default `openLyricPluginPlayer.instrument`. `null` stores nothing.  |
+| Option       | Meaning                                                                                                                |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `instrument` | The instrument to start on and the one Reset returns to. Default `'guitar'`. An unknown id throws.                     |
+| `player`     | The `OpenLyricPlayer` to play through. Default: one player the whole page shares.                                      |
+| `storageKey` | localStorage key for the instrument a reader picks. Default `openLyricPluginPlayer.instrument`. `null` stores nothing. |
 
 A reader's stored pick outranks `instrument`.
 
-| Member                  | Does                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `instrument`            | The instrument patterns, chords and scores play on. Setting it stores the pick, updates the picker, and restarts a pattern that is playing. A score that is playing goes on from where it is. |
-| `resetInstrument()`     | Returns to the `instrument` option and forgets the stored pick. The popup's Reset calls it.                  |
-| `stop()`                | Stops a pattern or score this plugin started.                                                                |
-| `player`                | The `OpenLyricPlayer` it plays through.                                                                      |
-| `OpenLyricPluginPlayer.installShellStyle()` | Static. Adds the plugin's stylesheet to `document.head` for the page's lifetime. Optional: an attached plugin brings the sheet with it. |
+| Member                                      | Does                                                                                                                                                                                          |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `instrument`                                | The instrument patterns, chords and scores play on. Setting it stores the pick, updates the picker, and restarts a pattern that is playing. A score that is playing goes on from where it is. |
+| `resetInstrument()`                         | Returns to the `instrument` option and forgets the stored pick. The popup's Reset calls it.                                                                                                   |
+| `stop()`                                    | Stops a pattern or score this plugin started.                                                                                                                                                 |
+| `player`                                    | The `OpenLyricPlayer` it plays through.                                                                                                                                                       |
+| `OpenLyricPluginPlayer.installShellStyle()` | Static. Adds the plugin's stylesheet to `document.head` for the page's lifetime. Optional: an attached plugin brings the sheet with it.                                                       |
 
 **One instance per component.** The plugin's id is `'player'`, and it declares
 the `lyric` and `markdown` surfaces. By default every instance plays through
@@ -142,11 +142,15 @@ and `.olpp-view__arrow--next`. What it puts on a score is listed
 ### Sheet music
 
 Every `ol:Score` a preview shows gets a ▶ above it. It plays the score's
-notation: in the key the song is shown in, with its repeats and endings, at the
-score's own tempo or else the song's (`Config`), on the picked instrument.
-The chord symbols are strummed softly under the notes, in that instrument's
-voicing: each where it is written, and again on every bar it lasts. Symbols the
-reader hides with **Hide Keys** are not strummed.
+notation: in the key the song is shown in, with its repeats, endings and jumps,
+at the score's own tempo or else the song's (`Config`), on the picked
+instrument. The chord symbols are strummed softly under the notes, also where
+slashes stand for these, in that instrument's voicing: each where it is written,
+and again on every bar it lasts. Those of all voices and staves are struck, of
+two at one time that of the upper voice. They are read in the usual spellings,
+with and without brackets (`C(add9)`, `C7(b9)`, `C6/9`, `CmMaj7`, `C-7`,
+`Csus`). Over a staff that sounds higher or lower than it is written they sound
+as its notes do. Symbols the reader hides with **Hide Keys** are not strummed.
 
 The player needs no staves: a score shown as notation plays too. The staves are
 drawn by `OpenLyricPluginScore` (see
@@ -160,9 +164,10 @@ preview.addPlugin('score', new OpenLyricPluginScore());
 preview.addPlugin('player', new OpenLyricPluginPlayer());
 ```
 
-- **The notes light up** as they sound, in every voice, and a cursor marks the
-  place. When the music comes to a line that is out of view, the page scrolls
-  to it, unless the reader has scrolled away from the line before.
+- **The notes light up** as they sound, in every voice, and a cursor goes along
+  with those that begin, in whichever voice, while others are held. When the
+  music comes to a line that is out of view, the page scrolls to it, unless the
+  reader has scrolled away from the line before.
 - **A click on the staves** moves the music to the note nearest to it. A score
   that plays goes on from there. One that does not waits there for its ▶. A click
   does nothing while another score is playing.
@@ -171,47 +176,89 @@ The ▶ turns into a pause button. Paused, the score waits at the note it was on
 and the next press plays on from that note. While a score plays or waits, the
 button has beside it:
 
-| Control         | Does                                                                                                  |
-| --------------- | ----------------------------------------------------------------------------------------------------- |
-| **Stop**        | Stops, and goes back to the start.                                                                    |
-| The time        | Where the music is and how long it lasts, at the speed it plays.                                      |
-| **Speed**       | 50% to 150% of the score's tempo.                                                                     |
-| **Play chords** | Strums the chord symbols. On at first.                                                                |
-| **Metronome**   | Clicks on every beat, the first of a bar higher. A beat is the lower number of the time signature.    |
-| **Loop**        | Starts over at the end.                                                                               |
+| Control         | Does                                                                                               |
+| --------------- | -------------------------------------------------------------------------------------------------- |
+| **Stop**        | Stops, and goes back to the start.                                                                 |
+| The time        | Where the music is and how long it lasts, at the speed it plays.                                   |
+| **Speed**       | 50% to 150% of the score's tempo.                                                                  |
+| **Play chords** | Strums the chord symbols. On at first.                                                             |
+| **Metronome**   | Clicks on every beat, the first of a bar higher. A beat is the lower number of the time signature. |
+| **Loop**        | Starts over at the end.                                                                            |
 
 Each works while the music plays. They belong to the player, not to the score,
 so the next score keeps them; a reload of the page does not.
 
-A score that is edited while it plays goes on from the same time, with the new
-notes. If the sounds cannot be loaded, or a score has nothing to play, the bar
-says _This score could not be played._ until the next press, and the error goes
-to the console.
+A score that is edited while it plays goes on from the same bar and beat, with
+the new notes, also where its tempo is another now. If the sounds cannot be
+loaded, or a score has nothing to play, the bar says _This score could not be
+played._ until the next press, and the error goes to the console.
+
+**Repeats.** An ending is played as often as its numbers say (`|1,3 … :|2 …
+:|`). Endings in words take turns as they stand, the last one for every time
+that is left. A repeat sign without a start of its own goes back to where the
+repeat before it ended, and to the start where there is none. A repeat is played
+99 times at most.
+
+**The order of the parts** (`P:ABA` in front of `K:`) is played once each letter
+of it is a label in the music. Jumps are not followed then.
+
+**Jumps.** `D.C.` goes back to the start, `D.S.` to the segno, and with _al
+Fine_ or _al Coda_ to the end or over to the coda from there. A jump is taken
+the last time the music comes by, and after it repeats are not played again. All
+voices go the same way, also one that has no repeat signs of its own.
+
+**Tempo.** Words alone (`Q:"Slowly"`) keep the number in force; only where there
+is none anywhere does the name of a usual tempo (`Andante`) give one. `a tempo`
+goes back to the number before the last change, `Tempo I` to the first. Each
+ending begins in the tempo in front of the first one. Without any tempo a score
+plays at 120 quarter notes a minute.
+
+**Loudness.** Music without a dynamic is as loud as `mf`. A dynamic or a hairpin
+counts for all voices and parts of its staff, and for all staves of its brace,
+until a voice or part has one of its own; that one goes by its own signs from
+there on. A hairpin leads to the dynamic at its end if that lies its way, else
+one step louder or softer. The chord symbols do not follow the dynamics.
+
+**Signs and grace notes.** Played are the dynamics from `pppp` to `ffff`, `sfz`,
+staccato, wedge, tenuto, accents, trill, mordents, turn, roll, arpeggio and
+tremolo strokes (three of them as 32nds). Ornaments use the notes of the key and
+the accidentals of the bar; over a chord the highest note has the ornament, and
+on a note too short for it there is none. Grace notes with a stroke are short.
+One without a stroke takes half of its note, and several share half of it at
+most.
 
 What it does not do:
 
-- `D.C.` and `D.S.` are not followed: the music is played through once, repeats
-  included.
-- All voices play on the one picked instrument. A percussion staff is silent.
-- A fermata is not held, and a crescendo is not played. Loudness marks (`!p!`,
-  `!f!`), staccato, grace notes and trills are.
-- A score plays at 120 quarter notes a minute when neither it nor the `Config`
-  has a tempo.
+- All voices play on the one picked instrument. A percussion staff is silent;
+  the chord symbols over it are strummed.
+- A fermata is not held. Breath marks, phrase marks, bowings, fingers and
+  glissandos are for the eye alone.
+
+#### In the score editor
+
+The score editor of `OpenLyricPluginScore` (the popup a `Score` card of the
+Markdown preview opens) is heard through this plugin. Attached on the same page,
+it gives the popup a transport — play from the selected note, stop, loop over
+the selected notes or the whole score, metronome, chord symbols, speed — and the
+sound of a note as it is selected, written or moved, on the picked instrument.
+Opening the popup stops what the page plays. The music is followed on the
+popup's own paper, and the players over the scores of the page do not go along
+with it. Without this plugin the editor is silent.
 
 #### Styling a score
 
-| Selector or attribute       | What it is                                                                                      |
-| --------------------------- | ----------------------------------------------------------------------------------------------- |
-| `.olpp-score-bar`           | The controls above a score (`role="group"`, labelled _Score player_).                           |
-| `.olpp-score-play`          | Its play button, also an `.olpp-play`. `data-state` is `idle`, `loading`, `playing` or `paused`. |
-| `.olpp-score-bar__tools`    | What shows beside it once the score plays.                                                      |
-| `.olpp-score-bar__tool`     | Stop, and the three toggles (`aria-pressed` while on).                                          |
-| `.olpp-score-bar__time`     | The time.                                                                                       |
-| `.olpp-score-bar__speed`    | The speed picker, a `<select>`.                                                                 |
-| `.olpp-score-bar__problem`  | The line that says a score could not be played.                                                 |
-| `.olpp-score-cursor`        | The cursor over the staves.                                                                     |
-| `data-olpp-score`           | On the `.ol-score` that plays: `loading`, `playing` or `paused`.                                |
-| `data-olpp-sounding`        | On every drawn note that sounds. They take the colour of the chords, `--song-view-chord`.       |
+| Selector or attribute      | What it is                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| `.olpp-score-bar`          | The controls above a score (`role="group"`, labelled _Score player_).                            |
+| `.olpp-score-play`         | Its play button, also an `.olpp-play`. `data-state` is `idle`, `loading`, `playing` or `paused`. |
+| `.olpp-score-bar__tools`   | What shows beside it once the score plays.                                                       |
+| `.olpp-score-bar__tool`    | Stop, and the three toggles (`aria-pressed` while on).                                           |
+| `.olpp-score-bar__time`    | The time.                                                                                        |
+| `.olpp-score-bar__speed`   | The speed picker, a `<select>`.                                                                  |
+| `.olpp-score-bar__problem` | The line that says a score could not be played.                                                  |
+| `.olpp-score-cursor`       | The cursor over the staves.                                                                      |
+| `data-olpp-score`          | On the `.ol-score` that plays: `loading`, `playing` or `paused`.                                 |
+| `data-olpp-sounding`       | On every drawn note that sounds. They take the colour of the chords, `--song-view-chord`.        |
 
 ---
 
@@ -230,14 +277,14 @@ playground.render();
 | `player`     | An `OpenLyricPlayer` to share with the host. Without one, the playground makes its own.                   |
 | `storageKey` | localStorage key for the settings and patterns. Default `openLyricStrumPlayer.v2`. `null` stores nothing. |
 
-| Member             | Does                                                                                                  |
-| ------------------ | ----------------------------------------------------------------------------------------------------- |
-| `render()`         | Renders into the container and returns the playground. Calling it again renders afresh with the same settings. |
-| `setTheme(theme)`  | Switches to `'light'` or `'dark'`. `undefined` hands the choice back to the system. Works before or after `render()`. |
-| `theme`            | The current theme, or `undefined` when the system decides.                                            |
-| `element`          | The root element, or `null` before `render()` and after `destroy()`.                                  |
-| `player`           | The `OpenLyricPlayer` behind the UI.                                                                  |
-| `destroy()`        | Removes the UI and stops its pattern. It destroys a player it made itself. A player you passed in keeps running. |
+| Member            | Does                                                                                                                  |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `render()`        | Renders into the container and returns the playground. Calling it again renders afresh with the same settings.        |
+| `setTheme(theme)` | Switches to `'light'` or `'dark'`. `undefined` hands the choice back to the system. Works before or after `render()`. |
+| `theme`           | The current theme, or `undefined` when the system decides.                                                            |
+| `element`         | The root element, or `null` before `render()` and after `destroy()`.                                                  |
+| `player`          | The `OpenLyricPlayer` behind the UI.                                                                                  |
+| `destroy()`       | Removes the UI and stops its pattern. It destroys a player it made itself. A player you passed in keeps running.      |
 
 **Styling.** The stylesheet travels inside the bundle. On the first `render()` the
 playground adds it to `document.head` as one `<style data-olp-stylesheet>`, and
@@ -259,7 +306,13 @@ Several playgrounds can share a page. Each one mints its own element ids.
 const player = new OpenLyricPlayer();
 
 button.addEventListener('click', () => {
-  player.playPattern({ pattern: 'd--u-- | d-u-d-', key: 'E', time: '4/4', tempo: 70, instrument: 'guitar' });
+  player.playPattern({
+    pattern: 'd--u-- | d-u-d-',
+    key: 'E',
+    time: '4/4',
+    tempo: 70,
+    instrument: 'guitar',
+  });
 });
 stopButton.addEventListener('click', () => player.stop());
 ```
@@ -268,23 +321,24 @@ stopButton.addEventListener('click', () => player.stop());
 only start audio from inside the gesture, before its first `await`. The player
 unlocks the audio context synchronously, so call it straight from the handler.
 
-| Member                                                | Does                                                                                                                         |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `OpenLyricPlayer.instruments`                         | The ten instruments: `guitar` (acoustic), `classical-guitar`, `electric-guitar`, `piano`, `electric-piano`, `organ`, `ukulele`, `baritone-ukulele`, `bass`, `upright-bass`. Each has an `id`, a `label` and a `soundfont`. The classical and electric guitars play a guitar's chord shapes, the electric piano and organ a piano's, the upright bass a bass's. |
-| `playPattern({ pattern, key, tempo, time?, instrument? })` | Stops whatever is playing and loops the pattern until `stop()`. Defaults: `time` `'4/4'`, `instrument` `'guitar'`.      |
-| `playChord(chord, instrument?)`                       | Rolls one chord, alongside any pattern that is playing. Resolves `true` once the notes are queued, or `false` when a later press took over. |
-| `stop()`                                              | Stops the pattern or the score. A pattern's stroke under way finishes, then the strings still ringing are damped over about a second, as a player's palm would. A chord roll rings on. |
-| `score`                                               | Plays sheet music, on the same audio: see [`OpenLyricPlayer.score`](#openlyricplayerscore). Starting a score stops a pattern, and the other way round. |
-| `updatePattern(pattern)`                              | Swaps an edited, parsed pattern in while it plays. The next step plays the edit.                                             |
-| `preload(instrument?)`                                | Loads and decodes that instrument's soundfont ahead of time.                                                                 |
-| `loadChords()`                                        | Loads the chord tables (chords-db) once. The `play*` methods call it themselves.                                             |
-| `chordsLoaded`                                        | Whether the tables have loaded.                                                                                              |
-| `getVoicing(instrument, key)`                         | The key's tonic chord as that instrument voices it: `{ chord, midi, card }`. `null` before the tables load, or when nothing fits. |
-| `resolveChord(instrument, chord)`                     | What a chord looks like and plays: `{ kind: 'diagram' }`, `{ kind: 'piano' }`, or `{ kind: 'none', reason }`. `null` before the tables load. |
-| `parsePattern(source \| definition, time?)`           | Parses a pattern written in notation. Throws on invalid text.                                                                |
-| `state`, `patternId`                                  | `'idle'`, `'loading'` or `'playing'`, and the id of the pattern playing. A score has a `state` of its own, on `score`.       |
-| `on('state' \| 'step', listener)`                     | Subscribes to an event and returns the unsubscribe function.                                                                 |
-| `destroy()`                                           | Drops every listener, those of `score` included, then stops. Listeners are not told about that stop.                         |
+| Member                                                     | Does                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OpenLyricPlayer.instruments`                              | The ten instruments: `guitar` (acoustic), `classical-guitar`, `electric-guitar`, `piano`, `electric-piano`, `organ`, `ukulele`, `baritone-ukulele`, `bass`, `upright-bass`. Each has an `id`, a `label` and a `soundfont`. The classical and electric guitars play a guitar's chord shapes, the electric piano and organ a piano's, the upright bass a bass's. |
+| `playPattern({ pattern, key, tempo, time?, instrument? })` | Stops whatever is playing and loops the pattern until `stop()`. Defaults: `time` `'4/4'`, `instrument` `'guitar'`.                                                                                                                                                                                                                                             |
+| `playChord(chord, instrument?)`                            | Rolls one chord, alongside any pattern that is playing. Resolves `true` once the notes are queued, or `false` when a later press took over.                                                                                                                                                                                                                    |
+| `playNotes(midi, instrument?)`                             | Sounds notes once, together, alongside whatever plays. `midi` is an array of MIDI note numbers, with a fraction for a quarter tone (`60.5`); numbers outside 0–127 are left out. Resolves as `playChord` does, and `false` for no notes. Default `instrument`: `'guitar'`.                                                                                     |
+| `stop()`                                                   | Stops the pattern or the score. A pattern's stroke under way finishes, then the strings still ringing are damped over about a second, as a player's palm would. A chord roll rings on.                                                                                                                                                                         |
+| `score`                                                    | Plays sheet music, on the same audio: see [`OpenLyricPlayer.score`](#openlyricplayerscore). Starting a score stops a pattern, and the other way round.                                                                                                                                                                                                         |
+| `updatePattern(pattern)`                                   | Swaps an edited, parsed pattern in while it plays. The next step plays the edit.                                                                                                                                                                                                                                                                               |
+| `preload(instrument?)`                                     | Loads and decodes that instrument's soundfont ahead of time.                                                                                                                                                                                                                                                                                                   |
+| `loadChords()`                                             | Loads the chord tables (chords-db) once. The `play*` methods call it themselves.                                                                                                                                                                                                                                                                               |
+| `chordsLoaded`                                             | Whether the tables have loaded.                                                                                                                                                                                                                                                                                                                                |
+| `getVoicing(instrument, key)`                              | The key's tonic chord as that instrument voices it: `{ chord, midi, card }`. `null` before the tables load, or when nothing fits.                                                                                                                                                                                                                              |
+| `resolveChord(instrument, chord)`                          | What a chord looks like and plays: `{ kind: 'diagram' }`, `{ kind: 'piano' }`, or `{ kind: 'none', reason }`. `null` before the tables load.                                                                                                                                                                                                                   |
+| `parsePattern(source \| definition, time?)`                | Parses a pattern written in notation. Throws on invalid text.                                                                                                                                                                                                                                                                                                  |
+| `state`, `patternId`                                       | `'idle'`, `'loading'` or `'playing'`, and the id of the pattern playing. A score has a `state` of its own, on `score`.                                                                                                                                                                                                                                         |
+| `on('state' \| 'step', listener)`                          | Subscribes to an event and returns the unsubscribe function.                                                                                                                                                                                                                                                                                                   |
+| `destroy()`                                                | Drops every listener, those of `score` included, then stops. Listeners are not told about that stop.                                                                                                                                                                                                                                                           |
 
 **Patterns.** A pattern can be given in three forms:
 
@@ -294,24 +348,23 @@ unlocks the audio context synchronously, so call it straight from the handler.
 
 Each character of the notation is one sixteenth note:
 
-| Character | Means                     |
-| --------- | ------------------------- |
-| `d`       | down                      |
-| `u`       | up                        |
-| `x`       | alternating               |
-| `-`       | rest                      |
-| `\|`      | a break between groups    |
+| Character | Means                  |
+| --------- | ---------------------- |
+| `d`       | down                   |
+| `u`       | up                     |
+| `x`       | alternating            |
+| `-`       | rest                   |
+| `\|`      | a break between groups |
 
 A pattern strums the song key's tonic chord (`E`, `C#m`). The tempo counts the
 time signature's unit.
 
 **Errors.** `playPattern` rejects in two cases: the pattern does not parse, or
-there is nothing to strum (an unreadable key, or no voicing on that
-instrument). `playChord` rejects for a chord name Open Lyric's chord theory
-cannot read (`Cmaj2`), for a chord with no voicing on the instrument, and for
-an unknown instrument. A soundfont or player script that fails to load does
-not reject `playPattern`. It arrives as a `state` event instead: `idle` with
-an `error`.
+there is nothing to strum (an unreadable key, or no voicing on that instrument).
+`playChord` rejects for a chord name Open Lyric's chord theory cannot read
+(`Hm7`), for a chord with no voicing on the instrument, and for an unknown
+instrument. A soundfont or player script that fails to load does not reject
+`playPattern`. It arrives as a `state` event instead: `idle` with an `error`.
 
 **Events.**
 
@@ -339,23 +392,25 @@ button.addEventListener('click', () => {
 A preview has the complete tune of each score it shows on the score's element,
 as `data-ol-score-tune`.
 
-| Member                                     | Does                                                                                                                        |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `play({ tune, id?, instrument?, from? })`  | Stops what plays and starts this tune, `from` a time in seconds. `id` names it in the events, `'score'` by default. `instrument` defaults to the last one it played on, at first `'piano'`. |
-| `cue({ tune, id?, instrument?, from? })`   | Loads the tune and waits at `from`, paused, for `resume()`. It makes no sound and needs no user gesture.                     |
-| `pause()`, `resume()`                      | Waits at the note it was on, and plays on from there.                                                                       |
-| `seek(seconds)`                            | Moves to another place, playing on or waiting there.                                                                        |
-| `update(tune)`                             | Swaps an edited tune in, going on from the same time.                                                                       |
-| `stop()`                                   | Stops, and goes back to the start.                                                                                          |
-| `state`, `scoreId`                         | `'idle'`, `'loading'`, `'playing'` or `'paused'`, and the `id` of the tune, `null` when idle.                               |
-| `position`, `duration`                     | Where the music is, and how long it lasts. `duration` is `0` until the tune has loaded.                                     |
-| `speed`                                    | Settable. `1` is the tune's own tempo. Kept within `0.25` and `2`.                                                          |
-| `isLooping`, `hasMetronome`, `hasChords`   | Settable. `hasChords`, which strums the chord symbols, is the one that is on at first.                                      |
-| `instrument`                               | Settable, one of the ten ids. A tune that plays goes on, on the new instrument.                                             |
-| `on('state' \| 'step', listener)`          | Subscribes to an event and returns the unsubscribe function.                                                                |
+| Member                                    | Does                                                                                                                                                                                                          |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `play({ tune, id?, instrument?, from? })` | Stops what plays and starts this tune, `from` a time in seconds. `id` names it in the events, `'score'` by default. `instrument` defaults to the last one it played on, at first `'piano'`.                   |
+| `cue({ tune, id?, instrument?, from? })`  | Loads the tune and waits at `from`, paused, for `resume()`. It makes no sound and needs no user gesture.                                                                                                      |
+| `pause()`, `resume()`                     | Waits at the note it was on, and plays on from there.                                                                                                                                                         |
+| `seek(seconds)`                           | Moves to another place, playing on or waiting there.                                                                                                                                                          |
+| `update(tune)`                            | Swaps an edited tune in, going on from the same place in the music: its bar and its beat, whatever the tempo is now.                                                                                          |
+| `stop()`                                  | Stops, and goes back to the start.                                                                                                                                                                            |
+| `state`, `scoreId`                        | `'idle'`, `'loading'`, `'playing'` or `'paused'`, and the `id` of the tune, `null` when idle.                                                                                                                 |
+| `position`, `duration`                    | Where the music is, and how long it lasts. `duration` is `0` until the tune has loaded.                                                                                                                       |
+| `speed`                                   | Settable. `1` is the tune's own tempo. Kept within `0.25` and `2`.                                                                                                                                            |
+| `isLooping`, `hasMetronome`, `hasChords`  | Settable. `hasChords`, which strums the chord symbols, is the one that is on at first.                                                                                                                        |
+| `loopRange`                               | Settable, `{ from, to }` in seconds, or `null` as at first (type `ScoreRange`). What `isLooping` goes over again and again instead of the whole tune. One set while the tune plays holds from the next round. |
+| `instrument`                              | Settable, one of the ten ids. A tune that plays goes on, on the new instrument.                                                                                                                               |
+| `on('state' \| 'step', listener)`         | Subscribes to an event and returns the unsubscribe function.                                                                                                                                                  |
 
 Every time is in seconds at the tune's own tempo, whatever the `speed`, so a
-position stays the same place in the music.
+position stays the same place in the music. Notes that are held where `play`,
+`seek` or `resume` begins are struck for what is left of them.
 
 `play` and `resume` need a user gesture, like the `play*` methods above. They do
 not reject: a tune with nothing to play, or a sound that fails to load, arrives
@@ -364,8 +419,9 @@ as a `state` event, `idle` with an `error`.
 - `state` sends `{ state, scoreId, error? }`.
 - `step` sends `{ scoreId, step }` each time the music comes to another note or
   rest, and when it is moved. `step.offset` is where that note is written, as an
-  index into the text of `tune`, and `step.sounding` lists the same for every
-  note held at that moment. `step.time` and `step.duration` are its times.
+  index into the text of `tune`, `step.sounding` lists the same for every note
+  held at that moment, and `step.starting` for those that begin at it, in
+  whichever voice. `step.time` and `step.duration` are its times.
 
 The staves drawn by `OpenLyricPluginScore` carry the same index on every
 note, as `data-ol-score-offset`.

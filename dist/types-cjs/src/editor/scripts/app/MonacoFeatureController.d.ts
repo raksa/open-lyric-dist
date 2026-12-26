@@ -1,4 +1,9 @@
 /**
+ * Loads what the controller registers menu items, commands and shortcuts with.
+ * It is a part of Monaco, so it comes with Monaco and not with the page.
+ */
+declare const loadMonacoRegistries: () => Promise<void>;
+/**
  * Encapsulates Monaco-only behavior such as editor actions, context keys,
  * invisible-character decorations, and spellcheck toggles.
  */
@@ -373,4 +378,4 @@ declare class MonacoFeatureController {
     handleEditorContentChange(contentChangeEvent?: null): void;
     syncSpellcheckState(): void;
 }
-export { MonacoFeatureController };
+export { MonacoFeatureController, loadMonacoRegistries };

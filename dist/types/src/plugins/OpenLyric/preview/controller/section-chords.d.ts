@@ -40,8 +40,14 @@ declare const CHORD_QUALITIES: {
     label: string;
     description: string;
 }[];
+declare function normalizeChordInsertStyle(value: any): ChordInsertStyle;
+/** The chords of a part that is played, an intro or an interlude, need no words. */
+declare function isPlayedStyle(style: unknown): style is "progression" | "mixed";
+declare function isValidChordSymbol(value: any): boolean;
 /** Root + quality + optional slash bass, or `''` when that is not a chord. */
 declare function buildChordSymbol(root: any, quality?: string, bass?: string): string;
+/** Does this line read as a chord progression rather than a sung line? */
+declare function isProgressionLine(line: any): boolean;
 /**
  * Every chord the song already uses, in first-appearance order, deduplicated.
  *
@@ -53,8 +59,12 @@ declare function collectSongChords(markdown: any, draftText?: string, limit?: nu
 /** The `Key` value of the document's `Config`, as written (`''` if none). */
 declare function readConfigKeyText(markdown: any): string;
 /**
- * The chords of the song's key, filtered to what the chord grammar accepts.
- * `null` when the `Key` is missing or unreadable.
+ * The chords a song in this key is mostly played with, in the order of the
+ * scale. `null` when the `Key` is missing or unreadable.
+ *
+ * Songs do without the diminished triad. In its place stands the fifth over
+ * the same bass note (D/F# in G), and the fifth comes with its seventh (D7) —
+ * in a minor key as a major chord, too, the way it leads home (E and E7 in Am).
  */
 declare function getKeyChordSuggestions(keyText: any): {
     keyLabel: string;
@@ -72,5 +82,11 @@ declare function getRootSpellings(keyText: any): string[];
  * since two chords on one syllable is never what was meant.
  */
 declare function computeChordInsertion(text: any, selectionStart: any, chord: any, style?: ChordInsertStyle): ChordInsertion | null;
+/**
+ * Put what builds a chord behind "Other chords": it is tall, and rarely needed.
+ * `onToggle` hears whether the reader has just opened it, which drawing it open
+ * again is not.
+ */
+declare function foldChordBuilder(panel: Element, label: string, onToggle: (fold: HTMLElement, isOpened: boolean) => void, isOpen?: boolean): void;
 declare function applyPreviewControllerSectionChordMethods(PreviewControllerClass: any): void;
-export { CHORD_QUALITIES, applyPreviewControllerSectionChordMethods, buildChordSymbol, collectSongChords, computeChordInsertion, getKeyChordSuggestions, getRootSpellings, readConfigKeyText, };
+export { CHORD_QUALITIES, applyPreviewControllerSectionChordMethods, buildChordSymbol, collectSongChords, computeChordInsertion, foldChordBuilder, getKeyChordSuggestions, getRootSpellings, isPlayedStyle, isProgressionLine, isValidChordSymbol, normalizeChordInsertStyle, readConfigKeyText, type ChordInsertStyle, };

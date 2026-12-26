@@ -27,6 +27,12 @@ declare const PREVIEW_RENAME_ICON_SVG = "<svg viewBox=\"0 0 16 16\" fill=\"curre
  * a reader can reach by mistake is worse than one they have to aim at.
  */
 declare const PREVIEW_DELETE_ICON_SVG = "<svg viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6.5 1a.5.5 0 0 0-.5.5V2H2.5a.5.5 0 0 0 0 1H3v10.5A1.5 1.5 0 0 0 4.5 15h7a1.5 1.5 0 0 0 1.5-1.5V3h.5a.5.5 0 0 0 0-1H10v-.5a.5.5 0 0 0-.5-.5zM7 2h2v-.5H7zM4 3h8v10.5a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5zm2 2a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0v-6A.5.5 0 0 1 6 5m4 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0v-6A.5.5 0 0 1 10 5\"/></svg>";
+/**
+ * Two notes under one beam: the way into the score editor, in the header of a
+ * `Score` card (`ol-preview-fence__score-edit`). Beside the pencil it says
+ * "as music" where the pencil says "as text".
+ */
+declare const PREVIEW_SCORE_EDIT_ICON_SVG = "<svg viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M14 1.4v9.1a2.1 1.7 0 1 1-1-1.45V4.3L6 5.8v6.3a2.1 1.7 0 1 1-1-1.45V3.1z\"/></svg>";
 /** The pencil in a section card header (`ol-preview-fence__edit`). */
 declare const PREVIEW_EDIT_ICON_SVG = "<svg viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325\"/></svg>";
 declare class OLFenceDefinition {
@@ -95,6 +101,11 @@ declare class OLFenceDefinition {
      */
     getPreviewChordInsertStyle(): string;
     /**
+     * Controls of the section's own, between the rename and the pencil. None by
+     * default; `Score` puts the way into its editor here.
+     */
+    renderPreviewExtraActions(_context?: any): string;
+    /**
      * The pencil at the right end of the section card header — the entry point
      * for editing this section's lyrics without opening the text panel.
      *
@@ -151,9 +162,9 @@ declare class OLFenceDefinition {
     /**
      * Markup the markdown preview shows for a document with nothing in it.
      * Empty for every section; `Config` — the one required part — uses it for
-     * the "Start a new song" control (`renderOpenLyricEmptyDocumentHtml`).
+     * the "Type the words" control (`renderOpenLyricEmptyDocumentHtml`).
      */
     renderPreviewEmptyDocument(_context?: any): string;
     validateBody(): void;
 }
-export { OLFenceDefinition, PREVIEW_DELETE_ICON_SVG, PREVIEW_EDIT_ICON_SVG, PREVIEW_RENAME_ICON_SVG, countFenceBodySourceLines, formatDeclaredPartName, };
+export { OLFenceDefinition, PREVIEW_DELETE_ICON_SVG, PREVIEW_EDIT_ICON_SVG, PREVIEW_RENAME_ICON_SVG, PREVIEW_SCORE_EDIT_ICON_SVG, countFenceBodySourceLines, formatDeclaredPartName, };

@@ -2,7 +2,7 @@ export interface ScoreNote {
     /** Seconds from the start, at the tune's own tempo — as is every time here. */
     time: number;
     duration: number;
-    /** MIDI note. */
+    /** MIDI note; a quarter tone is half a step between two. */
     pitch: number;
     /** Loudness, 0–1. */
     velocity: number;
@@ -31,6 +31,22 @@ export interface ScoreStep {
     offset: number;
     /** The same for every note held at this moment; `offset` is one of them. */
     sounding: number[];
+    /** And for every one that begins at it, in whichever voice; `offset` first. */
+    starting: number[];
+}
+/** A note or a rest that is written, one of the times it comes up. */
+export interface ScorePlace {
+    offset: number;
+    time: number;
+    duration: number;
+}
+/** From where on the tune goes at one tempo. */
+export interface ScorePace {
+    time: number;
+    /** The same in whole notes from the start, which no tempo changes. */
+    wholes: number;
+    /** How many seconds a whole note lasts from here on. */
+    whole: number;
 }
 export interface ScoreTimeline {
     duration: number;
@@ -38,6 +54,17 @@ export interface ScoreTimeline {
     chords: ScoreChord[];
     beats: ScoreBeat[];
     steps: ScoreStep[];
+    /**
+     * Everything written that takes time, in the order it comes up: also a note
+     * for the drums, which makes no sound and is no step.
+     */
+    places: ScorePlace[];
+    /** The first one is where the tune begins. */
+    paces: ScorePace[];
 }
+/** How many seconds into a tune so many whole notes are. */
+export declare function toScoreSeconds(paces: readonly ScorePace[], at: number): number;
+/** The other way round: how many whole notes into it a second is. */
+export declare function toScoreWholes(paces: readonly ScorePace[], at: number): number;
 /** When everything in `tune` sounds. Throws if it has no music to play. */
 export declare function loadScoreTimeline(tune: string): Promise<ScoreTimeline>;

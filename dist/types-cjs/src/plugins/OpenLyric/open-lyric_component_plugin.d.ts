@@ -15,6 +15,7 @@ declare class EditorOpenLyricPlugin implements OpenLyricPlugin {
         document: {
             checkMarkdown: typeof import("./document/validation.js").checkOLMarkdown;
             parsePlainText: typeof import("./document/plain-text-import.js").parseOpenLyricPlainText;
+            readPastedLyrics: typeof import("./document/pasted-lyrics.js").readPastedLyrics;
             scheduleValidation: typeof import("./document/validation.js").scheduleValidation;
             validation: typeof import("./document/validation.js");
         };

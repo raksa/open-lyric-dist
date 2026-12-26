@@ -55,8 +55,9 @@ export declare class EditorStandaloneChrome {
     private openMenu;
     private closeMenu;
     /**
-     * On a narrow viewport the mode switch lives inside the tools menu (the
-     * toolbar has no room for it) — the same placement rule as the app shell.
+     * On a narrow viewport, or in a narrow panel, the mode switch lives inside
+     * the tools menu (the toolbar has no room for it) — the same placement rule
+     * as the app shell.
      */
     private syncModeTogglePlacement;
     private renderMenu;

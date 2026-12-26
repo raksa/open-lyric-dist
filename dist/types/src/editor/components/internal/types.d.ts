@@ -181,6 +181,19 @@ export interface OpenLyricSpellcheckContributionSpec {
     languageCode: string;
     [key: string]: unknown;
 }
+/**
+ * Search part of a `language` contribution: what somebody who types this
+ * language into a search field means — that of the score editor.
+ */
+export interface OpenLyricSearchContributionSpec {
+    /**
+     * Letters that are drawn like others and typed for them, each with those it
+     * counts as: words spelled with either are found by either.
+     */
+    sameLetters?: Readonly<Record<string, string>>;
+    /** Words people search by, each with what that is in English. */
+    words?: Readonly<Record<string, string>>;
+}
 /** On-screen keyboard part of a `language` contribution. */
 export interface OpenLyricKeyboardContributionSpec {
     id: string;
@@ -221,6 +234,20 @@ export interface OpenLyricLanguageContribution {
      * {@link locales} — and a label with no entry stays in English.
      */
     labels?: Readonly<Record<string, string>>;
+    /**
+     * Matches one syllable after another in a word of this language, and nothing
+     * in a word of any other. For the chords of a song: a tap in "Add chords"
+     * then picks a syllable instead of a whole word, and the chords one verse
+     * takes from another go by them. "Part into words" of the score editor parts
+     * a verse by them. In use while the plugin is attached, whatever the
+     * document's `Locales`: the word tells its language.
+     */
+    syllablePattern?: RegExp;
+    /**
+     * For searching in this language. In use while the plugin is attached,
+     * whatever the document's `Locales`, as {@link syllablePattern} is.
+     */
+    search?: OpenLyricSearchContributionSpec;
     [key: string]: unknown;
 }
 /**
@@ -280,6 +307,11 @@ export interface OpenLyricRenderContext {
      */
     root: HTMLElement;
 }
+/** What `onAfterPatch` receives. */
+export interface OpenLyricPatchContext extends OpenLyricRenderContext {
+    /** The card or section that was drawn anew, in its place under `root`. */
+    element: HTMLElement;
+}
 /**
  * A HOST's render notification — the preview counterpart of a plugin's
  * `onBeforeRender`/`onAfterRender`, assigned rather than subscribed
@@ -335,6 +367,13 @@ export interface OpenLyricPlugin {
     onThemeChange?(host: OpenLyricComponentHost, theme: OpenLyricTheme): void;
     onBeforeRender?(host: OpenLyricComponentHost, context: OpenLyricRenderContext): void;
     onAfterRender?(host: OpenLyricComponentHost, context: OpenLyricRenderContext): void;
+    /**
+     * The host page drew one card or section anew by itself, without a render:
+     * what the plugin had put there went with the old one. Put it back before
+     * returning. The page is measured next, and what is added later moves what
+     * the reader is about to press.
+     */
+    onAfterPatch?(host: OpenLyricComponentHost, context: OpenLyricPatchContext): void;
     /**
      * An image or an HTML export is about to be made of `context.root`: an
      * off-screen surface, laid out, holding the song freshly rendered or a copy

@@ -4,6 +4,11 @@
  * engraving library draws such a score anyway, without a word about most of
  * it, so this is the only place the author hears of it.
  */
+/** Whose words a problem is about, and in which verse of theirs, from 0 on. */
+export interface ScoreProblemWords {
+    voice: string;
+    verse: number;
+}
 export interface ScoreProblem {
     /** 0-based line of the score's body. */
     lineIndex: number;
@@ -13,6 +18,14 @@ export interface ScoreProblem {
     message: string;
     /** What puts the marked range right, when there is one answer; may be ''. */
     fix?: string;
+    /** Of words that find no note. */
+    words?: ScoreProblemWords;
+    /**
+     * What puts it right where the marked range alone cannot. `lines`: the lines
+     * of the voices are set by `matchScoreLines`. `rests`: the bar is too short,
+     * and lacks rests at its end. `bars`: it is too long, and is more than one.
+     */
+    repair?: 'lines' | 'rests' | 'bars';
 }
 /** The `Config` values a score falls back on. */
 export interface ScoreDefaults {

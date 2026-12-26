@@ -32,7 +32,7 @@ declare const SHARE_QR_TEXT_FULLSCREEN_READY_MESSAGE = "Scan this fullscreen QR 
 declare const SHARE_QR_TEXT_DEFAULT_CHARACTERS_PER_CHUNK = 500;
 declare const SHARE_COPY_BUTTON_RESET_DELAY_MS = 1800;
 declare const SHARE_LINK_REFRESH_DELAY_MS = 250;
-declare function loadDraftExamplesModule(): Promise<any>;
+declare const loadDraftExamplesModule: () => Promise<typeof import("../../draft-examples.js")>;
 declare function encodeBase64Utf8(text: any): string;
 declare function decodeBase64Utf8(base64Text: any): string;
 /** Whether this browser has `deflate-raw` compression streams both ways. */

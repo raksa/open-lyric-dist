@@ -12,6 +12,17 @@ declare class OLScore extends OLFenceDefinition {
     getSnippetBodyLines(): string[];
     validateBody(context: any): void;
     getPreviewChordInsertStyle(): string;
+    /**
+     * The way into the score editor, left of the pencil: the same notes edited
+     * as music instead of as text.
+     *
+     * It carries the body's line range as the pencil does, and the part name,
+     * by which the write-back finds the fence again if lines moved while the
+     * editor was open. The core only renders it; the editor belongs to the score
+     * plugin, and the button shows on a page that has one to open
+     * (`data-ol-score-editing`, see `preview/controller/score-editing.ts`).
+     */
+    renderPreviewExtraActions(context: any): string;
     renderPreviewBody(context: any): any;
 }
 export { OLScore };

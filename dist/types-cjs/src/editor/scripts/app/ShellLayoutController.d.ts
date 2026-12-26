@@ -10,6 +10,13 @@ declare class ShellLayoutController {
     });
     loadPreferences(): void;
     bindEvents(): void;
+    /** Whether the info disclosure is a dropdown that lies over the page. */
+    isTopbarMetaOverPage(): boolean;
+    /**
+     * As a dropdown the info disclosure goes with a press elsewhere, or Escape,
+     * like the menus beside it: on a phone it lies over Reset and Save.
+     */
+    handleTopbarMetaDismissal(event: any): void;
     /**
      * Place (or release) the info disclosure's content.
      *
@@ -188,6 +195,12 @@ declare class ShellLayoutController {
     setEditorVisible(nextVisible: any): void;
     setPreviewVisible(nextVisible: any): void;
     setOpenLyricVisible(nextVisible: any): void;
+    /**
+     * Show the page the song is edited on, or go back to the song view. Side by
+     * side where there is room; stacked, one takes the other's place, because
+     * half a phone's screen is too little for either.
+     */
+    setSongEditing(isEditing: any): void;
     togglePreview(): void;
     toggleOpenLyric(): void;
     toggleEditor(): void;

@@ -5,9 +5,12 @@ import type { OpenLyricComponentHost } from './types.js';
  * live markup, and drop whatever carries it — see {@link readExportMarkup}.
  */
 export declare const PLUGIN_UI_ATTRIBUTE = "data-ol-plugin-ui";
+/** Take what an export leaves out of `copy`, a clone of the live render root. */
+export declare function removeNotExported(copy: HTMLElement): HTMLElement;
 /**
  * The live render root's markup for an export, without the elements plugins
- * added to it. Returns the markup untouched (and uncloned) when there are none.
+ * added to it and the controls it has only while it can be edited. Returns the
+ * markup untouched (and uncloned) when there are none.
  */
 export declare function readExportMarkup(root: HTMLElement | null | undefined): string;
 /** The component view the settings fields need: its plugins' contributions. */
