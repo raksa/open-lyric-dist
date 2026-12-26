@@ -8,6 +8,18 @@ import { type ParsedElement, type ParsedTune } from './score-parsed.js';
 export type ScoreStretch = readonly [from: number, to: number];
 /** Less than anything a note can last, in whole notes. */
 export declare const SCORE_HAIR = 0.0001;
+/** A name given to the music from a place in the tune's text on. */
+export interface ScoreSignal {
+    name: string;
+    /** Where that is written; it holds from the next note or rest on. */
+    offset: number;
+}
+/** A part that has a name, one of the times the music comes to it. */
+export interface PlayedSection {
+    name: string;
+    /** In whole notes from the start, as the music is played. */
+    time: number;
+}
 export declare const isSoundingElement: ({ el_type, rest }: ParsedElement) => boolean;
 /** When each element of a voice begins as it is written, and when it ends. */
 export declare function measureVoiceElements(elements: readonly ParsedElement[]): number[];
@@ -21,6 +33,13 @@ export declare function fitScoreEndings({ lines }: ParsedTune): void;
  * every voice; one that has fewer goes along.
  */
 export declare function findLeadingVoice(voices: readonly (readonly ParsedElement[])[]): number;
+/**
+ * The parts that have a name, in the order the music comes to them. One is come
+ * to again where the music goes back to its beginning; a repeat within it only
+ * goes on with it. A signal counts from its note on, a label from its bar, and
+ * of the two at one place the signal does.
+ */
+export declare function listScoreSections(voices: readonly (readonly ParsedElement[])[], stretches: readonly ScoreStretch[], signals: readonly ScoreSignal[]): PlayedSection[];
 /**
  * The stretches of a score in the order they are played in. Where an order of
  * its parts is given, `AABA`, and each of them has its label, that is the way,

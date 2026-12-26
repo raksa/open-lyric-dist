@@ -89,8 +89,8 @@ export declare const MARKDOWN_DECORATION_DEMO_EXAMPLE: string;
  */
 export declare const BEFORE_THE_LIGHT_EXAMPLE: string;
 /**
- * Silent Night (`example14-sheet-music`) — sheet music in two `Score`
- * sections: the tune with its chords and words, then the same tune for piano
- * on two staves.
+ * Silent Night (`example14-sheet-music`) — sheet music in three `Score`
+ * sections: the tune with its chords and words, the same tune for piano on two
+ * staves, and the whole song in the order of its `Structure`, each verse named.
  */
 export declare const SILENT_NIGHT_EXAMPLE: string;

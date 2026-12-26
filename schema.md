@@ -171,6 +171,7 @@ V:LH clef=bass
 | `%%score {RH \| LH}`            | The staves: a name is a voice, `{ }` a brace, `[ ]` a bracket, `( )` voices on one staff, in the clef of the first one named |
 | `V:RH clef=bass` `[V:RH]`        | A voice and its clef; the music after it belongs to that voice. Every voice begins its lines of music at the same bars |
 | `T:` `C:` `P:A`                  | A title over the staves, the composer, the label of a part. In front of `K:`, `P:ABA` is the order the parts are played in, once each letter is a label in the music |
+| `[r:section Verse 1]`            | Not drawn: a part of the song begins at the next note, for a page that follows the music (`watchElements` of the player). A label, `P:Verse 1`, says the same and is drawn. On a line of its own without the brackets, `r:` is a remark and nothing else |
 | `A:` `R:` `O:`                   | The author of the words, the rhythm, the origin: over the staves as well |
 | `B:` `S:` `D:` `N:` `Z:` `H:`    | The book, the source, the discography, notes, who wrote it out, the history: under the score |
 | `%%barnumbers 1`                 | A number over every bar; `5` over every fifth, `0` at each new line     |

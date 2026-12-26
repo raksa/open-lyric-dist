@@ -103,6 +103,8 @@ A reader's stored pick outranks `instrument`.
 | `instrument`                                | The instrument patterns, chords and scores play on. Setting it stores the pick, updates the picker, and restarts a pattern that is playing. A score that is playing goes on from where it is. |
 | `resetInstrument()`                         | Returns to the `instrument` option and forgets the stored pick. The popup's Reset calls it.                                                                                                   |
 | `stop()`                                    | Stops a pattern or score this plugin started.                                                                                                                                                 |
+| `watchElements(options, listener)`          | Tells which element of the song a score is about to play. See [Following the song](#following-the-song).                                                                                      |
+| `watchScoreState(listener)`                 | Tells whether a score of this preview plays, and whether it says which elements it plays. See [Following the song](#following-the-song).                                                      |
 | `player`                                    | The `OpenLyricPlayer` it plays through.                                                                                                                                                       |
 | `OpenLyricPluginPlayer.installShellStyle()` | Static. Adds the plugin's stylesheet to `document.head` for the page's lifetime. Optional: an attached plugin brings the sheet with it.                                                       |
 
@@ -173,20 +175,36 @@ preview.addPlugin('player', new OpenLyricPluginPlayer());
   does nothing while another score is playing.
 
 The ▶ turns into a pause button. Paused, the score waits at the note it was on,
-and the next press plays on from that note. While a score plays or waits, the
-button has beside it:
+and the next press plays on from that note. The button has beside it, before the
+score is played as well:
 
-| Control         | Does                                                                                               |
-| --------------- | -------------------------------------------------------------------------------------------------- |
-| **Stop**        | Stops, and goes back to the start.                                                                 |
-| The time        | Where the music is and how long it lasts, at the speed it plays.                                   |
-| **Speed**       | 50% to 150% of the score's tempo.                                                                  |
-| **Play chords** | Strums the chord symbols. On at first.                                                             |
-| **Metronome**   | Clicks on every beat, the first of a bar higher. A beat is the lower number of the time signature. |
-| **Loop**        | Starts over at the end.                                                                            |
+| Control         | Does                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| **Stop**        | Stops, and goes back to the start. Disabled while the score does not play.                        |
+| The time        | Where the music is and how long it lasts, at the speed it plays.                                  |
+| **Speed**       | Opens a popup with a slider, 25% to 300% of the score's tempo, and a button back to 100%.         |
+| **Play chords** | Strums the chord symbols. On at first.                                                            |
+| **Metronome**   | Clicks on every beat, the first of a bar higher, with the music or by itself.                     |
+| **Loop**        | Starts over at the end.                                                                           |
+| **Volume**      | Opens a popup with a slider, 0% to 100%, for all the player sounds, chords and patterns included. |
 
 Each works while the music plays. They belong to the player, not to the score,
-so the next score keeps them; a reload of the page does not.
+so the bars of all scores show the same, and the next score keeps them; a reload
+of the page does not.
+
+**The metronome needs no music.** Its button starts it at once, in the tempo and
+the time signature of its score, at the speed that is set. A beat is the lower
+number of the time signature. While a score plays it goes with the music, and it
+goes on in step when that is paused, stopped or over, until its button is
+pressed again. It is off as well once its score is gone from the preview, or a
+strumming pattern is played.
+
+**Folded away**, a score that plays has a sign beside its name: bars that move
+to the music, and stand still while it is paused, or a metronome while only that
+clicks.
+
+How long a score lasts is read once its bar shows on the page and the preview has
+been left alone for a moment. Until then the time says `-:--`.
 
 A score that is edited while it plays goes on from the same bar and beat, with
 the new notes, also where its tempo is another now. If the sounds cannot be
@@ -234,6 +252,69 @@ What it does not do:
 - A fermata is not held. Breath marks, phrase marks, bowings, fingers and
   glissandos are for the eye alone.
 
+#### Following the song
+
+A page can go along with the music: show the slide of each verse as it is
+played, or a moment before.
+
+```js
+const player = new OpenLyricPluginPlayer();
+preview.addPlugin('player', player);
+
+const off = player.watchElements({ preSeconds: 1 }, (event) => {
+  if (event.type === 'will-in') {
+    showSlide(event.index);
+  } else if (event.reason === 'end') {
+    showBlank();
+  }
+});
+```
+
+The score says where the parts of the song begin, by the names the song has for
+them (`Verse 1`, `Chorus`). Upper and lower case and blanks do not matter:
+
+- a label over the staff, `P:Verse 1`, which counts from the bar it stands in;
+- a signal that is drawn nowhere, `[r:section Verse 1]`, right in front of the
+  first note, also in the middle of a bar. At one place with a label it counts,
+  and not the label.
+
+A score with neither tells nothing.
+
+| Option       | Meaning                                                                                                          |
+| ------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `preSeconds` | How long before an element begins it is told, in seconds on the clock, whatever the speed. Default `0`.          |
+| `isByLine`   | Tell of each line of a part, found by the words under the notes (`w:`). Default `false`: of the part as a whole. |
+
+| Field of the event           | Is                                                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `type`                       | `'will-out'` for the element that is left, then `'will-in'` for the next.                                                                  |
+| `index`                      | The place of the element in the song's `Structure`, from 0, as in `getInfo().sections`.                                                    |
+| `partName`                   | Its name, `'Verse 1'`.                                                                                                                     |
+| `repeatIndex`, `repeatCount` | Which play of a repeated step it is, from 0, and of how many: of `Cx2`, 0 or 1 of 2.                                                       |
+| `line`                       | With `isByLine`, `{ index, count }`: the line of the part, as `getElementMap({ type: 'text', isWithKeyNote: false })` has it. Else `null`. |
+| `seconds`                    | How long until it begins, on the clock; `0` where the music is in it already.                                                              |
+| `reason`                     | Of `will-out`: `'next'`, another element comes; `'end'`, the score is over; `'stop'`, it was stopped or another one was started.           |
+
+- **It goes by where the music is.** A click on the staves, another speed or a
+  loop is told like any other step. One who begins to watch in the middle is
+  told where the music is.
+- **The end is told as it comes**, not `preSeconds` before.
+- **Paused, nothing is told.** As the score plays on, the element is told again.
+- **A part of the music that the song does not have** is passed over: the element
+  before it goes on.
+- **Steps are taken in order.** A name that comes again is the next step of that
+  name, going round to the start. A part that is repeated in the score (`|: :|`)
+  is told each time.
+- **Lines** need the words under the notes to be those of the part, more or
+  less. The first line begins with the part; one that is not found is not told,
+  and where the words are others only the first is.
+
+`watchScoreState` tells `{ state, hasElements }`: `state` as below, of the scores
+of this preview alone, and in `hasElements` whether the score names any element
+of the song. It is `false` while a score loads for the first time. One that
+listens while a score plays or waits is told so at once. Both return the
+unsubscribe function, and may be called before the preview is mounted.
+
 #### In the score editor
 
 The score editor of `OpenLyricPluginScore` (the popup a `Score` card of the
@@ -247,18 +328,20 @@ with it. Without this plugin the editor is silent.
 
 #### Styling a score
 
-| Selector or attribute      | What it is                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------ |
-| `.olpp-score-bar`          | The controls above a score (`role="group"`, labelled _Score player_).                            |
-| `.olpp-score-play`         | Its play button, also an `.olpp-play`. `data-state` is `idle`, `loading`, `playing` or `paused`. |
-| `.olpp-score-bar__tools`   | What shows beside it once the score plays.                                                       |
-| `.olpp-score-bar__tool`    | Stop, and the three toggles (`aria-pressed` while on).                                           |
-| `.olpp-score-bar__time`    | The time.                                                                                        |
-| `.olpp-score-bar__speed`   | The speed picker, a `<select>`.                                                                  |
-| `.olpp-score-bar__problem` | The line that says a score could not be played.                                                  |
-| `.olpp-score-cursor`       | The cursor over the staves.                                                                      |
-| `data-olpp-score`          | On the `.ol-score` that plays: `loading`, `playing` or `paused`.                                 |
-| `data-olpp-sounding`       | On every drawn note that sounds. They take the colour of the chords, `--song-view-chord`.        |
+| Selector or attribute      | What it is                                                                                                                               |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `.olpp-score-bar`          | The controls above a score (`role="group"`, labelled _Score player_).                                                                    |
+| `.olpp-score-play`         | Its play button, also an `.olpp-play`. `data-state` is `idle`, `loading`, `playing` or `paused`.                                         |
+| `.olpp-score-bar__tool`    | Stop, and the three toggles (`aria-pressed` while on).                                                                                   |
+| `.olpp-score-bar__time`    | The time. Each half is as wide as `--olpp-time-room` figures.                                                                            |
+| `.olpp-score-bar__speed`   | The button that says the speed (`aria-expanded` while its popup is open).                                                                |
+| `.olpp-score-bar__volume`  | The speaker, also an `.olpp-score-bar__tool`. `data-olpp-zero` while there is no sound.                                                  |
+| `.olpp-score-slider`       | The popup of either, a native `popover`, with `--speed` or `--volume`: `__value`, `__range` and, for the speed, `__reset` in it.         |
+| `.olpp-score-sign`         | In the row of a score that folds. `data-olpp-sign` is `loading`, `playing`, `paused` or `metronome`; it shows while the score is folded. |
+| `.olpp-score-bar__problem` | The line that says a score could not be played.                                                                                          |
+| `.olpp-score-cursor`       | The cursor over the staves.                                                                                                              |
+| `data-olpp-score`          | On the `.ol-score` that plays: `loading`, `playing` or `paused`.                                                                         |
+| `data-olpp-sounding`       | On every drawn note that sounds. They take the colour of the chords, `--song-view-chord`.                                                |
 
 ---
 
@@ -392,21 +475,26 @@ button.addEventListener('click', () => {
 A preview has the complete tune of each score it shows on the score's element,
 as `data-ol-score-tune`.
 
-| Member                                    | Does                                                                                                                                                                                                          |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `play({ tune, id?, instrument?, from? })` | Stops what plays and starts this tune, `from` a time in seconds. `id` names it in the events, `'score'` by default. `instrument` defaults to the last one it played on, at first `'piano'`.                   |
-| `cue({ tune, id?, instrument?, from? })`  | Loads the tune and waits at `from`, paused, for `resume()`. It makes no sound and needs no user gesture.                                                                                                      |
-| `pause()`, `resume()`                     | Waits at the note it was on, and plays on from there.                                                                                                                                                         |
-| `seek(seconds)`                           | Moves to another place, playing on or waiting there.                                                                                                                                                          |
-| `update(tune)`                            | Swaps an edited tune in, going on from the same place in the music: its bar and its beat, whatever the tempo is now.                                                                                          |
-| `stop()`                                  | Stops, and goes back to the start.                                                                                                                                                                            |
-| `state`, `scoreId`                        | `'idle'`, `'loading'`, `'playing'` or `'paused'`, and the `id` of the tune, `null` when idle.                                                                                                                 |
-| `position`, `duration`                    | Where the music is, and how long it lasts. `duration` is `0` until the tune has loaded.                                                                                                                       |
-| `speed`                                   | Settable. `1` is the tune's own tempo. Kept within `0.25` and `2`.                                                                                                                                            |
-| `isLooping`, `hasMetronome`, `hasChords`  | Settable. `hasChords`, which strums the chord symbols, is the one that is on at first.                                                                                                                        |
-| `loopRange`                               | Settable, `{ from, to }` in seconds, or `null` as at first (type `ScoreRange`). What `isLooping` goes over again and again instead of the whole tune. One set while the tune plays holds from the next round. |
-| `instrument`                              | Settable, one of the ten ids. A tune that plays goes on, on the new instrument.                                                                                                                               |
-| `on('state' \| 'step', listener)`         | Subscribes to an event and returns the unsubscribe function.                                                                                                                                                  |
+| Member                                          | Does                                                                                                                                                                                                                                                                                                                        |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `play({ tune, id?, instrument?, from? })`       | Stops what plays and starts this tune, `from` a time in seconds. `id` names it in the events, `'score'` by default. `instrument` defaults to the last one it played on, at first `'piano'`.                                                                                                                                 |
+| `cue({ tune, id?, instrument?, from? })`        | Loads the tune and waits at `from`, paused, for `resume()`. It makes no sound and needs no user gesture.                                                                                                                                                                                                                    |
+| `pause()`, `resume()`                           | Waits at the note it was on, and plays on from there.                                                                                                                                                                                                                                                                       |
+| `seek(seconds)`                                 | Moves to another place, playing on or waiting there.                                                                                                                                                                                                                                                                        |
+| `update(tune)`                                  | Swaps an edited tune in, going on from the same place in the music: its bar and its beat, whatever the tempo is now.                                                                                                                                                                                                        |
+| `stop()`                                        | Stops, and goes back to the start.                                                                                                                                                                                                                                                                                          |
+| `state`, `scoreId`                              | `'idle'`, `'loading'`, `'playing'` or `'paused'`, and the `id` of the tune, `null` when idle.                                                                                                                                                                                                                               |
+| `position`, `duration`                          | Where the music is, and how long it lasts. `duration` is `0` until the tune has loaded.                                                                                                                                                                                                                                     |
+| `speed`                                         | Settable. `1` is the tune's own tempo. Kept within `0.25` and `3`.                                                                                                                                                                                                                                                          |
+| `volume`                                        | Settable, from `0` to `1`, as it is at first. It goes for all the player sounds: chords and patterns, too.                                                                                                                                                                                                                  |
+| `startMetronome({ tune, id? })`                 | Turns the metronome on by itself, in the tempo and the meter of this tune: it clicks without music, goes with the music while a score plays, and goes on after it until `hasMetronome` is set to `false`. Asked for again, it keeps its beat. Needs a user gesture. Resolves `false`, and is off, for a tune without music. |
+| `metronomeId`                                   | The `id` whose beat such a metronome keeps, else `null`.                                                                                                                                                                                                                                                                    |
+| `isLooping`, `hasMetronome`, `hasChords`        | Settable. `hasMetronome` set to `true` clicks with the music only. `hasChords`, which strums the chord symbols, is the one that is on at first.                                                                                                                                                                             |
+| `loopRange`                                     | Settable, `{ from, to }` in seconds, or `null` as at first (type `ScoreRange`). What `isLooping` goes over again and again instead of the whole tune. One set while the tune plays holds from the next round.                                                                                                               |
+| `instrument`                                    | Settable, one of the ten ids. A tune that plays goes on, on the new instrument.                                                                                                                                                                                                                                             |
+| `sections`                                      | The parts of the tune that have a name, each time they come up: `name`, `time`, `duration`, and `words`, a list for each `w:` line (type `ScoreSection`). Empty until the tune has loaded.                                                                                                                                  |
+| `watch({ preSeconds?, getCues }, listener)`     | Tells of places of your own, `{ key, time }`, before the music comes to them, as `watchElements` does of the song's: `{ type, cue, seconds, reason? }`. Returns the unsubscribe function.                                                                                                                                   |
+| `on('state' \| 'step' \| 'settings', listener)` | Subscribes to an event and returns the unsubscribe function.                                                                                                                                                                                                                                                                |
 
 Every time is in seconds at the tune's own tempo, whatever the `speed`, so a
 position stays the same place in the music. Notes that are held where `play`,
@@ -422,6 +510,8 @@ as a `state` event, `idle` with an `error`.
   index into the text of `tune`, `step.sounding` lists the same for every note
   held at that moment, and `step.starting` for those that begin at it, in
   whichever voice. `step.time` and `step.duration` are its times.
+- `settings` sends `{ speed, volume, isLooping, hasMetronome, hasChords }` when
+  one of them has changed.
 
 The staves drawn by `OpenLyricPluginScore` carry the same index on every
 note, as `data-ol-score-offset`.

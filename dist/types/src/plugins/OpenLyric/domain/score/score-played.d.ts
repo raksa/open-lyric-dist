@@ -7,6 +7,7 @@
  * time, stays changed when the music goes back.
  */
 import { type ParsedTempo, type ParsedTune } from './score-parsed.js';
+import { type PlayedSection, type ScoreSignal } from './score-road.js';
 /** A tempo, and when it begins. */
 export interface PlayedTempo {
     /** In whole notes from the start. */
@@ -14,6 +15,11 @@ export interface PlayedTempo {
     /** `null` where the tune says nowhere how fast it goes. */
     tempo: ParsedTempo | null;
 }
+/**
+ * The parts of a tune that a label or a signal names, in the order they are
+ * played in. To be asked before {@link writeOutScoreRepeats}.
+ */
+export declare function listPlayedSections(tune: ParsedTune, signals: readonly ScoreSignal[]): PlayedSection[];
 /**
  * Write a tune out as it is played: every repeat and each of its endings in
  * turn, and what a `D.C.` or `D.S.` goes back to, in one line of music. What it

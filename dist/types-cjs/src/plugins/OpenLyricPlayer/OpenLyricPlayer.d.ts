@@ -115,7 +115,7 @@ export declare class OpenLyricPlayer {
     /**
      * Stops the pattern or the score. A pattern's stroke under way finishes, then
      * its ringing strings are damped as a player's palm would. A chord roll rings
-     * on.
+     * on, and so does a metronome of its own (`score.startMetronome`).
      */
     stop(): void;
     /** Drops every listener, then stops pattern and score — silently. */

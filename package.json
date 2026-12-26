@@ -1,6 +1,6 @@
 {
   "name": "open-lyric",
-  "version": "0.1.136",
+  "version": "0.1.137",
   "description": "Embeddable, framework-free Open Lyric components: song editor, markdown preview, lyric preview, dashboard shell, drawn sheet music, a player for scores, strumming patterns and chords, and audio transcription.",
   "license": "MIT",
   "author": "raksa <eng.raksa@gmail.com>",

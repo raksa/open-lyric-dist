@@ -21,10 +21,11 @@ export { OpenLyricPlayer } from '../../../src/plugins/OpenLyricPlayer/OpenLyricP
 export type { OpenLyricPatternRequest, OpenLyricPlayerEventMap, OpenLyricPlayerOptions, OpenLyricPlayerState, OpenLyricPlayerStateEvent, OpenLyricPlayerStepEvent, } from '../../../src/plugins/OpenLyricPlayer/OpenLyricPlayer.js';
 export { OpenLyricPluginPlayer } from '../../../src/plugins/OpenLyricPlayer/OpenLyricPluginPlayer.js';
 export type { OpenLyricPluginPlayerOptions } from '../../../src/plugins/OpenLyricPlayer/OpenLyricPluginPlayer.js';
+export type { OpenLyricElementEvent, OpenLyricScoreStateEvent, OpenLyricWatchElementsOptions, } from '../../../src/plugins/OpenLyricPlayer/ScoreElementWatcher.js';
 export { OpenLyricPlayerPlayground } from '../../../src/plugins/OpenLyricPlayer/OpenLyricPlayerPlayground.js';
 export type { OpenLyricPlayerPlaygroundOptions, OpenLyricPlayerTheme, } from '../../../src/plugins/OpenLyricPlayer/OpenLyricPlayerPlayground.js';
 export type { StrumInstrument, StrumInstrumentId, StrumSoundfont, StrumVoicing, } from '../../../src/plugins/OpenLyricPlayer/instruments.js';
 export type { StrumPattern, StrumPatternDefinition, StrumStep, } from '../../../src/plugins/OpenLyricPlayer/patterns.js';
 export type { ChordCard } from '../../../src/plugins/OpenLyricPlayer/chord-library.js';
-export type { ScorePlayer, ScorePlayerEventMap, ScorePlayerState, ScorePlayerStateEvent, ScorePlayerStepEvent, ScorePlayRequest, ScoreRange, } from '../../../src/plugins/OpenLyricPlayer/ScorePlayer.js';
-export type { ScoreStep } from '../../../src/plugins/OpenLyricPlayer/score-timeline.js';
+export type { ScoreCue, ScoreMetronomeRequest, ScorePlayer, ScorePlayerEventMap, ScorePlayerSettingsEvent, ScorePlayerState, ScorePlayerStateEvent, ScorePlayerStepEvent, ScorePlayRequest, ScoreRange, ScoreWatchEvent, ScoreWatchRequest, } from '../../../src/plugins/OpenLyricPlayer/ScorePlayer.js';
+export type { ScoreSection, ScoreStep, ScoreWord, } from '../../../src/plugins/OpenLyricPlayer/score-timeline.js';

@@ -48,6 +48,24 @@ export interface ScorePace {
     /** How many seconds a whole note lasts from here on. */
     whole: number;
 }
+/** A syllable or a word that is sung, as it stands under its note. */
+export interface ScoreWord {
+    time: number;
+    text: string;
+}
+/**
+ * A part of the music that has a name, one of the times it comes up: from a
+ * label over the staff, `P:Verse 1`, or a signal that is drawn nowhere,
+ * `[r:section Verse 1]`.
+ */
+export interface ScoreSection {
+    name: string;
+    time: number;
+    /** To the next section, or to the end of the score. */
+    duration: number;
+    /** What is sung in it: a list for each `w:` line under each voice. */
+    words: ScoreWord[][];
+}
 export interface ScoreTimeline {
     duration: number;
     notes: ScoreNote[];
@@ -61,6 +79,8 @@ export interface ScoreTimeline {
     places: ScorePlace[];
     /** The first one is where the tune begins. */
     paces: ScorePace[];
+    /** In the order they come up; none where nothing has a name. */
+    sections: ScoreSection[];
 }
 /** How many seconds into a tune so many whole notes are. */
 export declare function toScoreSeconds(paces: readonly ScorePace[], at: number): number;

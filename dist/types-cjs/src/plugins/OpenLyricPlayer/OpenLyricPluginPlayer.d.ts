@@ -1,3 +1,4 @@
+import { type OpenLyricElementEvent, type OpenLyricScoreStateEvent, type OpenLyricWatchElementsOptions } from './ScoreElementWatcher.js';
 import { OpenLyricPlayer } from './OpenLyricPlayer.js';
 import { type StrumInstrumentId } from './instruments.js';
 import type { OpenLyricComponentHost, OpenLyricContributions, OpenLyricPlugin, OpenLyricRenderContext, OpenLyricSurface } from '../../editor/components/index.js';
@@ -63,6 +64,29 @@ export declare class OpenLyricPluginPlayer implements OpenLyricPlugin {
     resetInstrument(): void;
     /** Stop a pattern or score this plugin started, wherever it plays. */
     stop(): void;
+    /**
+     * Tells `listener` which element of the song a score of this preview is about
+     * to play, `preSeconds` before it does: `will-out` for the last one, then
+     * `will-in` for the next. So a page can show the slide of a verse as it
+     * begins, or a moment before.
+     *
+     * A score says where its elements begin by a label over the staff,
+     * `P:Verse 1`, or by a signal that is drawn nowhere, `[r:section Verse 1]`,
+     * in front of the first note; the names are those of the song's sections. A
+     * score that says nothing tells nothing.
+     *
+     * It goes by where the music is: a jump, another speed or a loop is told like
+     * any other step, and one who begins to watch in the middle is told where it
+     * is. Nothing is told while the score is paused; as it plays on, the element
+     * is told again. Returns the unsubscribe.
+     */
+    watchElements(options: OpenLyricWatchElementsOptions, listener: (event: OpenLyricElementEvent) => void): () => void;
+    /**
+     * Tells `listener` whether a score of this preview plays, and whether it says
+     * which elements of the song it plays. One that listens while a score plays
+     * or waits is told so at once. Returns the unsubscribe.
+     */
+    watchScoreState(listener: (event: OpenLyricScoreStateEvent) => void): () => void;
     install(host: OpenLyricComponentHost): void;
     uninstall(host: OpenLyricComponentHost): void;
     /**

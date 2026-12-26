@@ -70,6 +70,8 @@ export interface StrumSoundEngine {
     damp(group: string, time: number, timeConstant: number): void;
     /** Schedules a metronome's click; an engine without one clicks nothing. */
     click?(time: number, isAccent: boolean): StrumVoice;
+    /** How loud all of it is, 0–1, from now on; what sounds follows, too. */
+    setVolume?(volume: number): void;
 }
 /** How a zone's sample is played: its level correction and where it starts. */
 export interface ZoneTrim {
@@ -124,5 +126,6 @@ export declare class WebAudioStrumSoundEngine implements StrumSoundEngine {
     constructor(context: BaseAudioContext, destination?: AudioNode);
     play(note: StrumNote): StrumVoice | null;
     damp(group: string, time: number, timeConstant: number): void;
+    setVolume(volume: number): void;
     click(time: number, isAccent: boolean): StrumVoice;
 }

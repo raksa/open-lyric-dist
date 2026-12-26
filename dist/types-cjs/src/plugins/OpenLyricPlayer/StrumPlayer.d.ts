@@ -78,6 +78,10 @@ export declare class StrumPlayer {
     preload(soundfont: StrumSoundfont): Promise<void>;
     /** Loads an instrument for a player that sounds notes of its own. */
     loadInstrument(id: StrumInstrumentId): Promise<LoadedInstrument>;
+    /** The engine alone, for what needs no instrument: a metronome's clicks. */
+    openEngine(): Pick<LoadedInstrument, 'context' | 'engine'>;
+    /** How loud all it sounds is, 0–1, also what others sound on its engine. */
+    setVolume(volume: number): void;
     /**
      * Stops whatever plays and starts `request`. Call it straight from the
      * user's gesture: the audio context is created and resumed before the first
